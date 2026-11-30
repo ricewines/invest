@@ -1,4 +1,5 @@
 io.github.ricewines
+io.github.ricewines.auth
 io.github.ricewines.sys.config
 io.github.ricewines.sys.constant
 io.github.ricewines.sys.controller
