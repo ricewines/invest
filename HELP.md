@@ -14,7 +14,7 @@ edit D:\Users\CXH\data\secret\.env.secret.txt
 Get-Content D:\Users\CXH\data\secret\.env.secret.txt | ForEach-Object {$l=$_.Trim();if($l -and !$l.StartsWith("#")){$i=$l.IndexOf('=');$k=$l.Substring(0,$i).Trim();$v=$l.Substring($i+1).Trim();[Environment]::SetEnvironmentVariable($k,$v,"Process")}} ; 
 echo "ZHI_PU_AI_API_KEY=$env:ZHI_PU_AI_API_KEY";
 echo "SPRING_PROFILES_ACTIVE=$env:SPRING_PROFILES_ACTIVE";
-; $env:JAVA_HOME = "C:\Users\chixu\.jdks\openjdk-26.0.2" ; echo "已设置JAVA_HOME：$env:JAVA_HOME" ;
+; $env:JAVA_HOME = "C:\Users\chixu\.jdks\openjdk-27.0.1.1" ; echo "已设置JAVA_HOME：$env:JAVA_HOME" ;
 # 校验Java版本
 & "$env:JAVA_HOME\bin\java.exe" -version ;
 echo "INVEST_VERSION=$env:INVEST_VERSION";
@@ -43,7 +43,7 @@ cd ~/IdeaProjects/ricewines/invest/;
 ### 5 Git 提交、打标签、推送发布流程
 
 ```shell
-git add . ; git commit -m "feat: 增加与短信宝的匹配接口POST (JSON)，closes #41" ; 
+git add . ; git commit -m "feat: 增加登录认证功能，closes #42" ; 
 # 拉取主线代码变基
 git pull origin main --rebase ;
 git tag -a v$env:INVEST_VERSION -m "发布版本$env:INVEST_VERSION" ;

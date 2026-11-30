@@ -30,6 +30,19 @@ spring:
     serviceclient:
       sse:
         base-url: https://query.sse.com.cn
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 3s
+
+# 统一认证接入：鉴权方式见 invest-auth/README.md
+auth:
+  enabled: true
+  client-id: invest-admin
+  # 必须与 invest-auth 的 auth.jwt.secret 一致（生产用环境变量 INVEST_AUTH_JWT_SECRET 注入）
+  jwt-secret: ${INVEST_AUTH_JWT_SECRET:invest-auth-dev-secret-change-me-in-prod-2026}
+  blacklist-prefix: 'auth:token:blacklist:'
 ---
 server:
   port: 6012
