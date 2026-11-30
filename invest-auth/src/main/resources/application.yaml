@@ -1,0 +1,77 @@
+server:
+  port: 6013
+  servlet:
+    context-path: /invest/auth/api
+
+logging:
+  file:
+    name: ${user.home}/invest/logs/${spring.application.name}/${spring.application.name}.log
+  pattern:
+    correlation: "%line "
+
+spring:
+  application:
+    name: invest-auth
+  datasource:
+    url: jdbc:h2:D:\Users\CXH\chixuehui-data\database\invest\invest-auth;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password:
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    baseline-version: 0
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 3s
+  mail:
+    host: smtp.163.com
+    port: 465
+    username: qazcxh@163.com
+    password: ${QAZCXH_163_COM_MAIL_PASSWORD:}
+    protocol: smtp
+    properties:
+      mail:
+        smtp:
+          auth: true
+          ssl:
+            enable: true
+  profiles:
+    active: chixuehui
+
+# 认证中心配置
+auth:
+  jwt:
+    # 生产环境务必通过环境变量 INVEST_AUTH_JWT_SECRET 注入（长度 >= 32 字节）
+    secret: ${INVEST_AUTH_JWT_SECRET:invest-auth-dev-secret-change-me-in-prod-2026}
+    access-ttl: 2h
+    refresh-ttl: 7d
+    issuer: invest-auth
+  code:
+    # dev 模式：固定验证码 123456，不真实发送。生产设为 false
+    dev-mode: ${INVEST_AUTH_CODE_DEV_MODE:true}
+    ttl-seconds: 300
+    send-interval-seconds: 60
+    length: 6
+    max-attempts: 5
+
+---
+spring:
+  config:
+    activate:
+      on-profile: chixuehui
+    import:
+      - optional:file:${user.home}/IdeaProjects/ricewines/local-config/invest-auth-chixuehui.yml
+
+---
+spring:
+  config:
+    activate:
+      on-profile: chixuehuidocker
+    import:
+      - optional:file:/config/invest-auth-chixuehuidocker.yml
