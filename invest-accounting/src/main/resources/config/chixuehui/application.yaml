@@ -1,0 +1,9 @@
+# 本地开发环境（Windows 单机）
+# 激活方式：--spring.profiles.active=chixuehui
+# 说明：本文件由 application.yaml 通过 classpath 导入，仅放本环境个性化配置
+server:
+  port: 6011
+
+spring:
+  datasource:
+    url: jdbc:h2:D:\Users\CXH\chixuehui-data\database\invest\invest-accounting;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE

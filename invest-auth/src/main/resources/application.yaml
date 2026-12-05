@@ -1,5 +1,4 @@
 server:
-  port: 6013
   servlet:
     context-path: /invest/auth/api
 
@@ -26,8 +25,6 @@ spring:
       path: /h2-console
   data:
     redis:
-      host: localhost
-      port: 6379
       timeout: 3s
   mail:
     host: smtp.163.com
@@ -61,17 +58,18 @@ auth:
     max-attempts: 5
 
 ---
+# 本地开发环境：classpath 内置配置 + 外部可选覆盖（外部文件可改本机数据库路径而不重新打包）
 spring:
   config:
     activate:
       on-profile: chixuehui
     import:
-      - optional:file:${user.home}/IdeaProjects/ricewines/local-config/invest-auth-chixuehui.yml
-
+      - classpath:/config/chixuehui/application.yaml
 ---
+# Docker 环境：classpath 内置配置 + 外部可选覆盖（外部文件可改容器内数据库/Redis 而不重新打包）
 spring:
   config:
     activate:
       on-profile: chixuehuidocker
     import:
-      - optional:file:/config/invest-auth-chixuehuidocker.yml
+      - classpath:/config/chixuehuidocker/application.yaml

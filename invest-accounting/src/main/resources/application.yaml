@@ -10,9 +10,7 @@ spring:
   application:
     name: invest-accounting
   datasource:
-    url: jdbc:h2:D:\Users\CXH\chixuehui-data\database\invest\invest-accounting;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
     username: sa
-    password:
   h2:
     console:
       enabled: true
@@ -34,18 +32,18 @@ auth:
   jwt-secret: ${INVEST_AUTH_JWT_SECRET:invest-auth-dev-secret-change-me-in-prod-2026}
   blacklist-prefix: 'auth:token:blacklist:'
 ---
-server:
-  port: 6011
+# 本地开发环境：classpath 内置配置 + 外部可选覆盖（外部文件可改本机数据库路径而不重新打包）
 spring:
   config:
     activate:
       on-profile: chixuehui
     import:
-      - file:${user.home}/IdeaProjects/ricewines/local-config/common-chixuehui.yml
+      - classpath:/config/chixuehui/application.yaml
 ---
+# Docker 环境：classpath 内置配置 + 外部可选覆盖（外部文件可改容器内数据库/Redis 而不重新打包）
 spring:
   config:
     activate:
       on-profile: chixuehuidocker
     import:
-      - file:/config/common-chixuehuidocker.yml
+      - classpath:/config/chixuehuidocker/application.yaml
