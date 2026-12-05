@@ -8,7 +8,7 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
-/// 鉴权拦截器：对所有请求校验 Bearer 令牌，白名单路径除外
+/// 鉴权拦截器：对所有请求校验令牌（Authorization 头或 access_token 查询参数），白名单路径除外
 @Component
 @AllArgsConstructor
 public class AuthInterceptor implements HandlerInterceptor {
@@ -28,7 +28,16 @@ public class AuthInterceptor implements HandlerInterceptor {
             return true;
         }
         try {
-            Long userId = tokenVerifier.verify(request.getHeader(HttpHeaders.AUTHORIZATION), properties.getClientId());
+            // 优先读 Authorization 头；SSE/EventSource 等无法设置请求头的场景，
+            // 允许通过 access_token 查询参数传递令牌，如 /sys/sms/subscribe?access_token=xxx
+            String authorization = request.getHeader(HttpHeaders.AUTHORIZATION);
+            if (authorization == null || authorization.isBlank()) {
+                String queryToken = request.getParameter("access_token");
+                if (queryToken != null && !queryToken.isBlank()) {
+                    authorization = "Bearer " + queryToken;
+                }
+            }
+            Long userId = tokenVerifier.verify(authorization, properties.getClientId());
             request.setAttribute(USER_ID_ATTRIBUTE, userId);
             return true;
         } catch (TokenVerifier.AuthDeniedException e) {
