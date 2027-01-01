@@ -1,5 +1,5 @@
 # @author 池老师
-# 池老师出品：前端页面 npm 包发布流水线（accounting-page / invest-admin-page）
+# 池老师出品：前端页面 npm 包发布流水线（accounting-page / invest-admin-page / sms-page）
 name: Publish npm
 
 # 触发条件：推送 v* 版本标签自动发布，或手动触发补发
@@ -14,17 +14,18 @@ permissions:
   contents: read
 
 jobs:
-  # 两个前端子项目分别构建并发布，互不影响
+  # 三个前端子项目分别构建并发布，互不影响
   publish:
     runs-on: ubuntu-latest
     strategy:
-      # 单个包失败不影响另一个包继续发布
+      # 单个包失败不影响其他包继续发布
       fail-fast: false
       matrix:
         # 待发布的子项目目录（前端整体位于 frontend 下）
         include:
           - dir: frontend/accounting-page
           - dir: frontend/invest-admin-page
+          - dir: frontend/sms-page
     steps:
       # 检出仓库源码
       - name: Checkout

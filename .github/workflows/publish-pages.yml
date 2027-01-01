@@ -10,6 +10,7 @@ on:
     paths:
       - 'frontend/accounting-page/**'
       - 'frontend/invest-admin-page/**'
+      - 'frontend/sms-page/**'
       - '.github/workflows/publish-pages.yml'
       - '.github/scripts/assemble-pages.mjs'
   workflow_dispatch:
@@ -65,6 +66,23 @@ jobs:
           # 后端认证中心地址前缀，未配置仓库变量时沿用本地相对代理路径
           VITE_AUTH_API_BASE: ${{ vars.VITE_AUTH_API_BASE }}
           # 宏/短信业务接口地址前缀，未配置时沿用本地相对代理路径
+          VITE_MACRO_API_BASE: ${{ vars.VITE_MACRO_API_BASE }}
+          # 发布平台分享码：跨域调用 WorkBuddy 应用域名后端时通过 query 参数过平台门禁
+          VITE_SHARECODE: ${{ vars.VITE_SHARECODE }}
+        run: |
+          npm install
+          # VITE_PUBLIC_BASE 由 vite.config.ts 读取，自动适配 Pages 子路径
+          npm run build
+
+      # 构建短信转发独立页面：base 同样带仓库名
+      - name: Build sms-page
+        working-directory: frontend/sms-page
+        env:
+          # 站点静态资源公共前缀，例如 /invest/sms-page/
+          VITE_PUBLIC_BASE: /${{ github.event.repository.name }}/sms-page/
+          # 后端认证中心地址前缀，未配置仓库变量时沿用本地相对代理路径
+          VITE_AUTH_API_BASE: ${{ vars.VITE_AUTH_API_BASE }}
+          # 短信业务接口地址前缀，未配置时沿用本地相对代理路径
           VITE_MACRO_API_BASE: ${{ vars.VITE_MACRO_API_BASE }}
           # 发布平台分享码：跨域调用 WorkBuddy 应用域名后端时通过 query 参数过平台门禁
           VITE_SHARECODE: ${{ vars.VITE_SHARECODE }}

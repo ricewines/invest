@@ -1,3 +1,4 @@
+<!-- @author 池老师：池老师出品，短信转发独立页面 -->
 <template>
   <div class="sms-container">
     <!-- 顶部操作栏：筛选输入框、刷新按钮、消息铃铛红点 -->
@@ -257,7 +258,8 @@ function connectSSE() {
     sseRetryCount++
     if (sseRetryCount >= 5) {
       clearTokens()
-      location.href = '/invest-admin-page/login'
+      // 跟随 Vite base，兼容独立部署与 GitHub Pages 子路径
+      location.href = `${import.meta.env.BASE_URL}login`
       return
     }
     setTimeout(connectSSE, 3000)

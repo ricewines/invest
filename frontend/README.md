@@ -17,10 +17,11 @@ Vue 3 + TypeScript + Vite
 
 1. accounting-page：账务页面子模块
 2. invest-admin-page：投资管理后台页面子模块
+3. sms-page：短信转发独立页面子模块
 
 ## 注册 / 登录 / 退出闭环
 
-两个页面统一对接 `invest-auth`，邮箱、用户名、密码均以 OpenLDAP 目录为权威存储，完整闭环为：**邮箱验证码注册 → 完善资料（设置用户名与密码）→ 登录 → 退出登录**。
+三个页面统一对接 `invest-auth`，邮箱、用户名、密码均以 OpenLDAP 目录为权威存储，完整闭环为：**邮箱验证码注册 → 完善资料（设置用户名与密码）→ 登录 → 退出登录**。
 
 | 环节 | 页面 / 请求 | 说明 |
 |------|-------------|------|
@@ -30,7 +31,7 @@ Vue 3 + TypeScript + Vite
 | 账号密码登录 | 登录页「账号密码登录」→ `POST /auth/login/password` | 账号支持 OpenLDAP 用户名或邮箱 + 密码 |
 | 退出登录 | 业务页右上角「退出」→ `POST /auth/logout` | 服务端令牌加入黑名单，清空本地令牌并返回登录页 |
 
-- `accounting-page` 使用 `clientId=invest-accounting`，`invest-admin-page` 使用 `clientId=invest-admin`，令牌按应用隔离。
+- `accounting-page` 使用 `clientId=invest-accounting`，`invest-admin-page` 与 `sms-page` 共用 `clientId=invest-admin`（令牌存储亦共享，两个页面免重复登录），与账务系统按应用隔离。
 - 路由守卫：无令牌跳登录页；有令牌但 `profileCompleted=false` 强制进入 `/complete-profile`；已登录禁止回退登录页。
 - 登录成功后保存 access/refresh token 与 `profileCompleted` 标记，业务请求自动带 `Authorization: Bearer`，401 自动跳转登录页。
 
@@ -48,21 +49,28 @@ Vue 3 + TypeScript + Vite
 - 数据接口：`GET /invest-ratio/monthly`（`invest-macro`）；推荐内容按「用户 + 月份」持久化存储（表 `INVEST_RATIO_MONTHLY`），同一用户同一月份查询结果一致；`refresh=true` 强制重新生成并覆盖本月记录。
 - 月度邮件任务（每月 5 号）与月度推荐共用同一 AI 生成逻辑（`/invest-ratio/position-add-and-adjust`）。
 
+## 短信转发页面（sms-page）
+
+- 独立前端工程，本地开发端口 6016，部署路径 `/sms-page/`（GitHub Pages 为 `/invest/sms-page/`）；顶部导航提供返回「投资管理」与「退出」操作。
+- 功能：按发送号码筛选、短信分页列表、未读数铃铛红点、详情弹窗（未读自动标记已读）、SSE 实时订阅 `GET /sys/sms/subscribe`（`new-sms` 事件自动刷新并触发浏览器通知）。
+- 接口统一走 `invest-macro` 的 `/sys/sms/*`，复用 `invest-admin` 的认证客户端与令牌，登录状态与投资管理后台共享；SSE 令牌通过 `access_token` 查询参数传递。
+
 ## 发布规范
 
 1. 版本统一读取根目录 `version.txt` 文件，全页面共用同一版本号 `INVEST_VERSION`
 2. 代码提交、版本标签、npm 包发布统一流程，操作步骤详见 HELP.md
-3. npm 发布支持两条路径：推送 `v*` 标签（或手动触发）由 invest 仓库根 `.github/workflows/publish-npm.yml` 自动发布两个子包（需 invest 仓库 Secret `NPM_TOKEN`）；也可本地 `npm login` 后分模块 `npm publish`，操作步骤详见 HELP.md
+3. npm 发布支持两条路径：推送 `v*` 标签（或手动触发）由 invest 仓库根 `.github/workflows/publish-npm.yml` 自动发布三个子包（需 invest 仓库 Secret `NPM_TOKEN`）；也可本地 `npm login` 后分模块 `npm publish`，操作步骤详见 HELP.md
 
 ## GitHub Pages 工作流发布
 
-工作流文件位于 invest 仓库根 `.github/workflows/publish-pages.yml`，在推送 `v*` 标签或手动触发时，自动安装依赖、构建两个前端子项目、合并站点并发布到 GitHub Pages：
+工作流文件位于 invest 仓库根 `.github/workflows/publish-pages.yml`，在推送 `v*` 标签或手动触发时，自动安装依赖、构建三个前端子项目、合并站点并发布到 GitHub Pages：
 
 | 站点路径 | 对应子模块 | 说明 |
 |----------|------------|------|
-| `/invest/` | invest 仓库根 `.github/scripts/assemble-pages.mjs` 生成 | 两个前端入口导航页 |
+| `/invest/` | invest 仓库根 `.github/scripts/assemble-pages.mjs` 生成 | 三个前端入口导航页 |
 | `/invest/accounting-page/` | `frontend/accounting-page` | 账务页面 |
 | `/invest/invest-admin-page/` | `frontend/invest-admin-page` | 投资管理后台 |
+| `/invest/sms-page/` | `frontend/sms-page` | 短信转发独立页面 |
 
 - 构建时通过 `VITE_PUBLIC_BASE` 自动注入仓库子路径，路由与静态资源均适配 GitHub Pages。
 - 通过 `404.html` + 入口 HTML 恢复脚本支持 Vue Router history 模式深链接访问。

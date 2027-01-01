@@ -1,5 +1,5 @@
 // @author 池老师
-// 池老师出品：合并两个前端构建产物，生成 GitHub Pages 站点根目录与 SPA 回退页
+// 池老师出品：合并三个前端构建产物，生成 GitHub Pages 站点根目录与 SPA 回退页
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -13,10 +13,11 @@ const repoName = (process.env.PAGES_REPO || 'invest').trim().replace(/^\/+|\/+$/
 // 页面基路径前缀，例如 /invest/accounting-page/
 const basePrefix = `/${repoName}/`
 
-// 两个子应用的名称与页面标题，统一登记便于扩展
+// 三个子应用的名称与页面标题，统一登记便于扩展
 const apps = [
   { name: 'accounting-page', title: '账务页面' },
-  { name: 'invest-admin-page', title: '投资管理后台' }
+  { name: 'invest-admin-page', title: '投资管理后台' },
+  { name: 'sms-page', title: '短信转发' }
 ]
 
 // 若旧站点目录存在则先清空，保证每次发布产物干净
@@ -24,7 +25,7 @@ fs.rmSync(siteDir, { recursive: true, force: true })
 // 创建站点根目录
 fs.mkdirSync(siteDir, { recursive: true })
 
-// 遍历两个子应用，复制各自 dist 目录并注入 SPA 路径恢复脚本
+// 遍历所有子应用，复制各自 dist 目录并注入 SPA 路径恢复脚本
 for (const app of apps) {
   // 构建产物源目录（前端工程位于 frontend 下）
   const distDir = path.join(frontDir, app.name, 'dist')
@@ -61,7 +62,7 @@ for (const app of apps) {
   fs.writeFileSync(path.join(targetDir, '404.html'), patched, 'utf8')
 }
 
-// 生成站点根导航页，列出两个子应用入口
+// 生成站点根导航页，列出所有子应用入口
 const appLinks = apps.map((app) =>
   `    <li><a href="${basePrefix}${app.name}/">${app.title}（${app.name}）</a></li>`
 ).join('\n')

@@ -1,7 +1,6 @@
 import {createRouter, createWebHistory} from 'vue-router'
 import Operation from './Operation.vue'
 import Config from './Config.vue'
-import SmsPage from "./SmsPage.vue";
 import Market from "./Market.vue";
 import Login from '../auth/Login.vue'
 import CompleteProfile from '../auth/CompleteProfile.vue'
@@ -14,7 +13,6 @@ const routes = [
     {path: '/operation', component: Operation},
     {path: '/market', component: Market},
     {path: '/config', component: Config},
-    {path: '/sms-page', component: SmsPage},
 ]
 
 const routers = createRouter({

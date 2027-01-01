@@ -76,9 +76,21 @@ if ($pkgVersion -eq $envVersion) {
 cd ..;
 ```
 
+### 3. 将环境变量版本号写入 package.json（sms-page）
+
+```powershell
+cd sms-page;
+if ([string]::IsNullOrWhiteSpace($env:INVEST_VERSION)) { throw "INVEST_VERSION 未设置" }
+npm pkg set "version=$env:INVEST_VERSION";
+cd ..
+```
+
+### 4. 构建全部三个前端子项目
+
 ```shell
 cd accounting-page ; npm run build ; cd ..;
 cd invest-admin-page ; npm run build ; cd ..;
+cd sms-page ; npm run build ; cd ..;
 ```
 
 ## 3 Git 提交代码 + 打版本标签
@@ -118,11 +130,17 @@ cd ./accounting-page ; npm publish; cd ..;
 cd ./invest-admin-page ; npm publish; cd ..;
 ```
 
+### 5.5 本地发布 sms-page 模块
+
+```shell
+cd ./sms-page ; npm publish; cd ..;
+```
+
 ## 6 登录方式联调（邮箱验证码 / 账号密码）
 
 启动 `invest-auth`（默认 6013，本地 chixuehui profile 可通过 `--auth.code.dev-mode=true` 开启固定验证码 123456）后：
 
-1. 前端开发服务：`accounting-page` 端口 6015、`invest-admin-page` 端口 6014，均已配置 `/invest/auth/api` 代理到 6013。
+1. 前端开发服务：`accounting-page` 端口 6015、`invest-admin-page` 端口 6014、`sms-page` 端口 6016，均已配置 `/invest/auth/api` 代理到 6013。
 2. 邮箱验证码登录：输入邮箱 → 发送验证码 → 输入 6 位验证码登录（走 `/auth/send-code` + `/auth/login`）。
 3. 账号密码登录：输入 LDAP 用户名（如 `onkel`）或邮箱 + 密码登录（走 `/auth/login/password`）：
    - LDAP 目录账号：直接以 LDAP 用户名 + LDAP 密码通过 OpenLDAP 认证并自动建立本地映射；
@@ -160,13 +178,13 @@ cd ./invest-admin-page ; npm publish; cd ..;
 说明：
 
 - 三个后端前缀统一取自已发布的 HTTPS 网关 `https://invest-accounting.app.workbuddy.host/`（分享链接 `?sharecode=YUQ7GXZGQL`），由 `domain-deploy/invest-gateway` 反向代理至源站。
-- WorkBuddy 应用域名带平台门禁，跨域调用必须提供分享码：前端会用 `VITE_SHARECODE` 给所有接口请求追加 `?sharecode=` 查询参数（`accounting-page` 走 axios 拦截器、`invest-admin-page` 走全局 fetch 包装）；未配置该变量时保持原样。
+- WorkBuddy 应用域名带平台门禁，跨域调用必须提供分享码：前端会用 `VITE_SHARECODE` 给所有接口请求追加 `?sharecode=` 查询参数（`accounting-page` 走 axios 拦截器、`invest-admin-page` 与 `sms-page` 走全局 fetch 包装）；未配置该变量时保持原样。
 - 平台网关对 `https://ricewines.github.io` 已放行 CORS（含 `Authorization` 预检）；未配置变量时前端沿用 `/invest/auth/api`、`/invest/accounting/api`、`/invest/macro/api` 相对路径。
 - 发布平台会在转发时覆盖 `Authorization` 请求头（换成平台自身令牌），因此业务令牌统一通过白名单请求头 `X-Auth-Token: Bearer <token>` 透传；后端 `BusinessTokenHeaderFilter` 会将其映射为 `Authorization`。前端所有鉴权请求同时携带两个头，本地与发布环境行为一致。
 
 ### 8.3 触发发布
 
-1. 推送 `v*` 版本标签且改动涉及 `frontend/accounting-page/**`、`frontend/invest-admin-page/**` 或工作流文件时自动触发（工作流位于 invest 仓库根 `.github/workflows/publish-pages.yml`）。
+1. 推送 `v*` 版本标签且改动涉及 `frontend/accounting-page/**`、`frontend/invest-admin-page/**`、`frontend/sms-page/**` 或工作流文件时自动触发（工作流位于 invest 仓库根 `.github/workflows/publish-pages.yml`）。
 2. 或在 GitHub 仓库 `ricewines/invest` 的 `Actions → Publish Pages → Run workflow` 手动触发。
 3. 注意：同一 `v*` 标签会同时触发后端 Maven Central 发布（`release.yml`）与前端 npm 发布（`publish-npm.yml`），两者互不影响。
 
@@ -181,6 +199,7 @@ cd ./invest-admin-page ; npm publish; cd ..;
 - 站点默认地址：`https://ricewines.github.io/invest/`
   - 账务页面：`https://ricewines.github.io/invest/accounting-page/`
   - 投资管理后台：`https://ricewines.github.io/invest/invest-admin-page/`
+  - 短信转发：`https://ricewines.github.io/invest/sms-page/`
   - 深链接（如 `/invest/accounting-page/login`）由根 `404.html` 自动回退到对应子应用并恢复路由。
 
 ### 8.5 本地模拟 Pages 构建
@@ -191,6 +210,8 @@ cd accounting-page
 MSYS_NO_PATHCONV=1 VITE_PUBLIC_BASE=/invest/accounting-page/ npm run build
 cd ../invest-admin-page
 MSYS_NO_PATHCONV=1 VITE_PUBLIC_BASE=/invest/invest-admin-page/ npm run build
+cd ../sms-page
+MSYS_NO_PATHCONV=1 VITE_PUBLIC_BASE=/invest/sms-page/ npm run build
 cd ../..
 PAGES_REPO=invest node .github/scripts/assemble-pages.mjs
 ```

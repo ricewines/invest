@@ -1,0 +1,19 @@
+{
+  "name": "sms-page",
+  "version": "0.1.49",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "update-check": "npm install --no-save npm-check && npm-check -u"
+  },
+  "dependencies": {
+    "vant": "^4.10.2",
+    "vue-router": "^5.7.7"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.1.2",
+    "@vue/tsconfig": "^0.9.1"
+  }
+}
