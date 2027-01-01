@@ -49,6 +49,9 @@ auth:
     access-ttl: 2h
     refresh-ttl: 7d
     issuer: invest-auth
+  # 跨域追加来源（逗号分隔）：自建服务器 nginx 部署的前端站点
+  cors:
+    allowed-origins: http://47.102.222.192:7080
   code:
     # dev 模式：固定验证码 123456，不真实发送。默认关闭；本地 chixuehui profile 已开启
     dev-mode: ${INVEST_AUTH_CODE_DEV_MODE:false}

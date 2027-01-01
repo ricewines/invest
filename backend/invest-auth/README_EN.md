@@ -119,6 +119,7 @@ Identity data uses zipper temporal tables; all history lives in the table itself
 - **SMS channel**: `SmsCodeSender` is a placeholder; integrate Aliyun/Tencent SMS SDK and inject secrets via environment variables.
 - **Client registration auth**: protect `/auth/client/**` with gateway whitelist or admin authentication.
 - **Code anti-abuse**: send interval (60s) + max attempts (5) + one-time consumption.
+- **CORS whitelist**: built-in allowed origins are `https://ricewines.github.io` and local `localhost/127.0.0.1/[::1]` on any port; frontend sites deployed on self-hosted servers (e.g. `http://47.102.222.192:7080`) are appended via the `auth.cors.allowed-origins` config (comma-separated), consistent across all three backend modules; unregistered origins are rejected with 403 by the CorsFilter.
 - **Token blacklist**: logout adds `jti` to Redis blacklist until token expiry.
 - **Database**: H2 for dev; for MySQL production, adapt H2-specific Flyway syntax (`MERGE` -> `ON DUPLICATE KEY UPDATE`; generated columns `GENERATED ALWAYS AS ... UNIQUE` work on both).
 - **V1 changes require local DB reset**: V1 / V2 are historical scripts; new schema changes must go through new Flyway migrations such as `V3__add_password_and_ldap_auth.sql`. Never edit applied scripts.

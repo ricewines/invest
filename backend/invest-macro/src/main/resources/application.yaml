@@ -43,6 +43,9 @@ auth:
   # 必须与 invest-auth 的 auth.jwt.secret 一致（生产用环境变量 INVEST_AUTH_JWT_SECRET 注入）
   jwt-secret: ${INVEST_AUTH_JWT_SECRET:invest-auth-dev-secret-change-me-in-prod-2026}
   blacklist-prefix: 'auth:token:blacklist:'
+  # 跨域追加来源（逗号分隔）：自建服务器 nginx 部署的前端站点
+  cors:
+    allowed-origins: http://47.102.222.192:7080
 invest:
   page-config:
     domain: ${INVEST_PAGE_DOMAIN}

@@ -64,4 +64,23 @@ class CorsConfigTest {
         // 校验允许携带凭据
         assertTrue(Boolean.TRUE.equals(cors.getAllowCredentials()));
     }
+
+    /// 允许配置文件追加的自建服务器来源（池老师出品）
+    @Test
+    void shouldAllowConfiguredExtraOrigin() {
+        // 创建新的跨域配置实例
+        CorsConfig config = new CorsConfig();
+        // 模拟 Spring 注入配置追加来源（含首尾空白与重复项，验证清洗逻辑）
+        config.setExtraAllowedOrigins(" http://47.102.222.192:7080 , https://ricewines.github.io ,");
+        // 取得追加后的跨域规则
+        CorsConfiguration merged = config.corsConfiguration();
+        // 校验追加的自建服务器来源被放行
+        assertEquals("http://47.102.222.192:7080", merged.checkOrigin("http://47.102.222.192:7080"));
+        // 校验内置白名单仍然放行
+        assertEquals("https://ricewines.github.io", merged.checkOrigin("https://ricewines.github.io"));
+        // 校验重复项被去重（内置 4 项 + 追加 1 项）
+        assertEquals(5, merged.getAllowedOriginPatterns().size());
+        // 校验未知来源依然被拒绝
+        assertNull(merged.checkOrigin("https://evil.example.com"));
+    }
 }

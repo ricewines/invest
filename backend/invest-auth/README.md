@@ -119,6 +119,7 @@
 - **短信通道**：`SmsCodeSender` 为占位实现，接入阿里云/腾讯云短信 SDK 后替换 `send()` 即可，密钥走环境变量。
 - **应用注册鉴权**：`/auth/client/**` 生产必须加网关白名单或管理员鉴权。
 - **验证码防刷**：已实现发送间隔（默认 60s）+ 尝试次数（默认 5 次）+ 一次性消费。
+- **CORS 白名单**：内置放行 `https://ricewines.github.io` 与本地 `localhost/127.0.0.1/[::1]` 任意端口；自建服务器部署的前端站点（如 `http://47.102.222.192:7080`）通过配置项 `auth.cors.allowed-origins`（逗号分隔多个）追加，三个后端模块配置一致，未登记来源会被 CorsFilter 以 403 拒绝。
 - **令牌黑名单**：登出后 jti 写入 Redis 黑名单，有效期与令牌剩余寿命一致。
 - **数据库**：dev 用 H2，生产切 MySQL 时修改 datasource 并把 Flyway 脚本中 H2 语法（如 `MERGE`）调整为 MySQL `ON DUPLICATE KEY UPDATE`（生成列 `GENERATED ALWAYS AS ... UNIQUE` 两库均支持）。
 - **V1 变更需重置本地库**：V1 / V2 为历史脚本，新增结构一律通过新的 Flyway 迁移（如 `V3__add_password_and_ldap_auth.sql`）落地，严禁改已应用脚本。
