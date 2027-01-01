@@ -103,10 +103,12 @@ cd invest-admin-page ; npm install; npm run build ; cd ..;
 ### 5 Git 提交、打标签、推送发布流程
 
 ```shell
-git add . ; git commit -m "feat: 前后端合并 #47" ; 
+git add . ; git commit -m "feat: 前后端合并 #49" ; 
 # 拉取主线代码变基
 git pull origin main --rebase ;
 git tag -a v$env:INVEST_VERSION -m "发布版本$env:INVEST_VERSION" ;
+```
+```shell
 # 推送版本标签与开发分支
 git push origin v$env:INVEST_VERSION ;
 git push origin dev_chixh ;
