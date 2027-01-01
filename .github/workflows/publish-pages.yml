@@ -73,25 +73,21 @@ jobs:
           # VITE_PUBLIC_BASE 由 vite.config.ts 读取，自动适配 Pages 子路径
           npm run build
 
-      # 检出 gh-pages 分支（后端 Maven 站点文档，由 Publish Backend Site 工作流发布），分支不存在时跳过
-      - name: Checkout gh-pages for backend site
-        uses: actions/checkout@v4
-        continue-on-error: true
-        with:
-          ref: gh-pages
-          path: gh-pages-site
-
       # 合并前端构建产物与后端站点文档，生成导航首页与 SPA 404 回退页
       - name: Assemble site
         env:
           # 仓库名用于生成 GitHub Pages 站点路径前缀
           PAGES_REPO: ${{ github.event.repository.name }}
         run: |
-          # 后端站点文档并入 /site/ 子路径（gh-pages 未就绪时跳过，仅发布前端）
-          if [ -d gh-pages-site ]; then
+          # 拉取 gh-pages 分支（后端 Maven 站点文档，由 Publish Backend Site 工作流发布），不存在时跳过
+          git fetch origin gh-pages --depth=1 2>/dev/null || echo "gh-pages 分支拉取失败，跳过"
+          if git rev-parse --verify origin/gh-pages >/dev/null 2>&1; then
+            # 用 worktree 检出 gh-pages 内容并并入 /site/ 子路径
+            git worktree add gh-pages-site origin/gh-pages
             mkdir -p _site/site
             cp -r gh-pages-site/. _site/site/
             rm -rf _site/site/.git
+            git worktree remove --force gh-pages-site
             echo "后端站点文档已并入 _site/site/"
           else
             echo "gh-pages 不存在，跳过后端文档合并"
