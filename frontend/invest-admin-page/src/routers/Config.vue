@@ -3,6 +3,16 @@
     <van-nav-bar title="系统配置" left-arrow fixed @click-left="onBack"/>
 
     <div style="padding: 60px 16px 16px">
+      <!-- 短信转发已拆分为独立前端页面，此处提供跳转入口 -->
+      <van-cell-group inset style="margin-bottom: 16px">
+        <van-cell
+            title="短信转发"
+            label="独立页面 sms-page（短信列表 / 实时推送）"
+            is-link
+            @click="goSmsPage"
+        />
+      </van-cell-group>
+
       <van-cell-group inset>
         <van-field
             v-model="config.systemName"
@@ -81,6 +91,13 @@ const MACRO_API_BASE = import.meta.env.VITE_MACRO_API_BASE || '/invest/macro/api
 const router = useRouter()
 const route = useRoute()
 const onBack = () => router.back()
+
+/// 跳转短信转发独立页面：按当前站点基路径自动定位同级 sms-page 目录
+function goSmsPage() {
+  // 本地 /invest-admin-page/ 或 Pages /invest/invest-admin-page/ 均替换为同级 sms-page/
+  const target = import.meta.env.BASE_URL.replace(/invest-admin-page\/?$/, 'sms-page/')
+  location.href = target
+}
 
 const config = ref({
   systemName: '投资系统',
