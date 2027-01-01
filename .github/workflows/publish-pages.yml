@@ -73,12 +73,30 @@ jobs:
           # VITE_PUBLIC_BASE 由 vite.config.ts 读取，自动适配 Pages 子路径
           npm run build
 
-      # 合并两个构建产物，生成导航首页与 SPA 404 回退页
+      # 检出 gh-pages 分支（后端 Maven 站点文档，由 Publish Backend Site 工作流发布），分支不存在时跳过
+      - name: Checkout gh-pages for backend site
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: gh-pages
+          path: gh-pages-site
+
+      # 合并前端构建产物与后端站点文档，生成导航首页与 SPA 404 回退页
       - name: Assemble site
         env:
           # 仓库名用于生成 GitHub Pages 站点路径前缀
           PAGES_REPO: ${{ github.event.repository.name }}
-        run: node .github/scripts/assemble-pages.mjs
+        run: |
+          # 后端站点文档并入 /site/ 子路径（gh-pages 未就绪时跳过，仅发布前端）
+          if [ -d gh-pages-site ]; then
+            mkdir -p _site/site
+            cp -r gh-pages-site/. _site/site/
+            rm -rf _site/site/.git
+            echo "后端站点文档已并入 _site/site/"
+          else
+            echo "gh-pages 不存在，跳过后端文档合并"
+          fi
+          node .github/scripts/assemble-pages.mjs
 
       # 配置 Pages（enablement 允许在 Pages 未启用时自动启用）
       - name: Configure Pages

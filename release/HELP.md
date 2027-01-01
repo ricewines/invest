@@ -149,3 +149,22 @@ Remove-Item -Recurse -Force target/ ;
 
 - 线上发布：推送 `v*` 标签（或 `Actions → Publish Pages / Publish npm → Run workflow` 手动触发）。
 - 线上地址：`https://ricewines.github.io/invest/`；npm 发布需 invest 仓库 Secret `NPM_TOKEN`。
+
+### 7 后端站点文档发布
+
+后端 Maven 站点文档（`site:site` + `site:stage`，含 javadoc 与依赖报告）由 `.github/workflows/publish-site.yml` 发布：
+
+- 触发：推送 `v*` 标签，或 `Actions → Publish Backend Site → Run workflow` 手动触发。
+- 流程：`mvn install` → `site:site` → `site:stage` → `scm-publish:publish-scm` 推送到 `gh-pages` 分支（gh-pages 不存在时自动创建孤儿分支）。
+- 展示地址（与前端页面不同的 URL）：`https://ricewines.github.io/invest/site/`；发布完成后自动触发 `Publish Pages`，把 gh-pages 文档并入前端站点 `/site/` 子路径，导航首页会出现「后端站点文档」入口。
+- 本地预览：
+
+```shell
+cd ~/IdeaProjects/ricewines/invest/backend ;
+./mvnw -B -DskipTests install ;
+./mvnw -B site:site ;
+./mvnw -B site:stage ;
+# 预览 backend/target/staging/index.html
+```
+
+池老师出品

@@ -65,6 +65,10 @@ for (const app of apps) {
 const appLinks = apps.map((app) =>
   `    <li><a href="${basePrefix}${app.name}/">${app.title}（${app.name}）</a></li>`
 ).join('\n')
+// 后端站点文档已在 _site/site/ 时，导航页追加文档入口（由 Publish Backend Site 工作流发布）
+const siteLink = fs.existsSync(path.join(siteDir, 'site'))
+  ? `    <li><a href="${basePrefix}site/">后端站点文档（backend site）</a></li>\n`
+  : ''
 // 根首页 HTML 内容，包含「池老师出品」署名
 const indexHtml = `<!doctype html>
 <html lang="zh-CN">
@@ -83,7 +87,7 @@ const indexHtml = `<!doctype html>
   <p>由 GitHub Actions 工作流自动构建并发布。</p>
   <ul>
 ${appLinks}
-  </ul>
+${siteLink}</ul>
   <footer>池老师出品</footer>
 </body>
 </html>

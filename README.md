@@ -56,13 +56,15 @@ invest/
 │   ├── accounting-page/     # 账务页面（端口 6015）
 │   └── invest-admin-page/   # 投资管理后台页面（端口 6014）
 └── .github/             # 工作流与站点组装脚本
-    ├── workflows/publish-pages.yml   # 前端发布到 GitHub Pages
+    ├── workflows/publish-pages.yml   # 前端发布到 GitHub Pages（并合并后端站点文档）
     ├── workflows/publish-npm.yml     # 前端 npm 包发布
+    ├── workflows/publish-site.yml    # 后端站点文档发布（Maven site → gh-pages → /invest/site/）
     ├── workflows/release.yml         # 后端发布到 Maven Central
     └── scripts/assemble-pages.mjs    # Pages 站点组装脚本
 ```
 
 - 前端线上地址：`https://ricewines.github.io/invest/`（导航页）、`/invest/accounting-page/`、`/invest/invest-admin-page/`。
+- 后端站点文档（Maven site，含各模块 javadoc 与依赖报告）线上地址：`https://ricewines.github.io/invest/site/`，由 `Publish Backend Site` 工作流推 `v*` 标签或手动触发发布，内容存档于 gh-pages 分支并自动并入前端站点。
 - 推送 `v*` 标签会同时触发后端 Maven Central 发布与前端 npm / Pages 发布；仓库 Variables（`VITE_AUTH_API_BASE` 等）与 Pages 已在 `ricewines/invest` 仓库配置。
 - 各端详细说明：后端见 `backend/` 下各模块 README；前端见 `frontend/README.md`（英文版 `README_EN.md`）与根目录 `HELP.md`。
 
