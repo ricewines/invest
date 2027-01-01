@@ -14,7 +14,7 @@
       <van-button type="primary" :loading="refreshing" @click="loadData(true)">刷新</van-button>
     </div>
 
-    <!-- 类型筛选标签：股票 / 债券 / 黄金 / 其他 -->
+    <!-- 类型筛选标签：四大类（股票 / 债券 / 货币 / 商品），按后端归类字段过滤 -->
     <div class="filter-bar">
       <van-tag
           v-for="item in categories"
@@ -47,7 +47,7 @@
         <div class="card-title">
           <span class="fund-code">{{ item.fundCode }}</span>
           <span class="fund-abbr">{{ item.fundAbbr || '-' }}</span>
-          <van-tag type="primary" plain>{{ typeLabel(item.subClass) }}</van-tag>
+          <van-tag type="primary" plain>{{ item.categoryLabel || '其他' }}</van-tag>
         </div>
         <!-- 基金全称 -->
         <div class="fund-fullname">{{ item.secNameFull || '-' }}</div>
@@ -105,6 +105,10 @@ interface SseFund {
   fundManager?: string
   trusteeName?: string
   listingDate?: string
+  /// 四大类分类代码（服务端归类：stock/bond/money/commodity/other）
+  category?: string
+  /// 四大类分类中文标签（服务端归类：股票/债券/货币/商品/其他）
+  categoryLabel?: string
 }
 
 /// 每次上拉加载的条数
@@ -127,40 +131,23 @@ const displayCount = ref(0)
 /// 总数
 const total = ref(0)
 
-/// 类型筛选选项
+/// 类型筛选选项（四大类：债券、股票、货币、商品，与后端 EtfCategory 归类一致）
 const categories = [
   { label: '全部', value: 'all' },
-  { label: '股票ETF', value: 'stock' },
-  { label: '债券ETF', value: 'bond' },
-  { label: '黄金ETF', value: 'gold' },
-  { label: '其他', value: 'other' }
+  { label: '股票', value: 'stock' },
+  { label: '债券', value: 'bond' },
+  { label: '货币', value: 'money' },
+  { label: '商品', value: 'commodity' }
 ]
 
-/// 子类别到类型分组的映射（01~38 中有效子类，未命中的归入其他）
-const SUB_CLASS_GROUP: Record<string, string> = {
-  '01': 'stock', '02': 'bond', '03': 'stock', '04': 'stock',
-  '06': 'gold', '08': 'stock', '09': 'stock', '31': 'stock',
-  '32': 'bond', '33': 'stock', '37': 'bond'
-}
-
-/// 子类别到中文标签的映射
-const SUB_CLASS_LABEL: Record<string, string> = {
-  '01': '股票ETF', '02': '债券ETF', '03': '股票ETF', '04': '股票ETF',
-  '06': '黄金ETF', '08': '股票ETF', '09': '股票ETF', '31': '股票ETF',
-  '32': '债券ETF', '33': '股票ETF', '37': '债券ETF'
-}
-
-/// 类型中文标签：未知子类显示为其他 ETF
-const typeLabel = (subClass?: string) => SUB_CLASS_LABEL[subClass || ''] || '其他ETF'
-
-/// 过滤后的 ETF 列表（按关键字与类型分组本地筛选）
+/// 过滤后的 ETF 列表（按关键字与后端分类字段本地筛选）
 const filtered = computed<SseFund[]>(() => {
   // 关键字转小写并去空格
   const kw = keyword.value.trim().toLowerCase()
   return allFunds.value.filter((item) => {
-    // 类型分组匹配（all 表示不过滤）
+    // 四大类匹配（all 表示不过滤；未归类基金归入其他不显示在四个大类中）
     const groupMatch = category.value === 'all'
-        || (SUB_CLASS_GROUP[item.subClass || ''] || 'other') === category.value
+        || (item.category || 'other') === category.value
     if (!groupMatch) return false
     // 无关键字直接通过
     if (!kw) return true

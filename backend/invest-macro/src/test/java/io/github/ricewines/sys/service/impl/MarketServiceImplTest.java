@@ -49,7 +49,7 @@ class MarketServiceImplTest {
                 .thenReturn(response(2, 2, List.of(fund("510020", "超大ETF"))));
 
         // 首次调用应合并两页数据
-        List<SseFund> first = marketService.etfFundList(false);
+        List<SseFund> first = marketService.etfFundList(false, "all");
         assertEquals(2, first.size());
         assertEquals("510010", first.get(0).getFundCode());
         assertEquals("510020", first.get(1).getFundCode());
@@ -57,7 +57,7 @@ class MarketServiceImplTest {
         verify(sseFundController, times(2)).listFunds(anyBoolean(), anyInt(), anyInt(), anyString(), anyString(), anyString());
 
         // 第二次普通请求应命中缓存，不再调用远程接口
-        List<SseFund> second = marketService.etfFundList(false);
+        List<SseFund> second = marketService.etfFundList(false, "all");
         assertSame(first, second);
         verify(sseFundController, times(2)).listFunds(anyBoolean(), anyInt(), anyInt(), anyString(), anyString(), anyString());
     }
@@ -69,14 +69,14 @@ class MarketServiceImplTest {
         when(sseFundController.listFunds(anyBoolean(), anyInt(), eq(1), anyString(), anyString(), anyString()))
                 .thenReturn(response(1, 1, List.of(fund("510010", "治理ETF"))));
         // 预热缓存
-        assertEquals(1, marketService.etfFundList(false).size());
+        assertEquals(1, marketService.etfFundList(false, "all").size());
 
         // 第二次外部接口返回新数据（多一只基金）
         when(sseFundController.listFunds(anyBoolean(), anyInt(), eq(1), anyString(), anyString(), anyString()))
                 .thenReturn(response(1, 1, List.of(fund("510010", "治理ETF"), fund("510020", "超大ETF"))));
 
         // 强制刷新应拿到新数据
-        List<SseFund> refreshed = marketService.etfFundList(true);
+        List<SseFund> refreshed = marketService.etfFundList(true, "all");
         assertEquals(2, refreshed.size());
         // 共调用两次（预热 + 强制刷新）
         verify(sseFundController, times(2)).listFunds(anyBoolean(), anyInt(), anyInt(), anyString(), anyString(), anyString());
@@ -88,14 +88,14 @@ class MarketServiceImplTest {
         // 预热缓存：单页返回旧数据
         when(sseFundController.listFunds(anyBoolean(), anyInt(), eq(1), anyString(), anyString(), anyString()))
                 .thenReturn(response(1, 1, List.of(fund("510010", "治理ETF"))));
-        List<SseFund> cached = marketService.etfFundList(false);
+        List<SseFund> cached = marketService.etfFundList(false, "all");
 
         // 模拟远程接口异常
         when(sseFundController.listFunds(anyBoolean(), anyInt(), eq(1), anyString(), anyString(), anyString()))
                 .thenThrow(new IllegalStateException("上交所接口不可用"));
 
         // 强制刷新失败应降级返回旧缓存
-        List<SseFund> fallback = marketService.etfFundList(true);
+        List<SseFund> fallback = marketService.etfFundList(true, "all");
         assertSame(cached, fallback);
         assertEquals(1, fallback.size());
     }
@@ -108,7 +108,32 @@ class MarketServiceImplTest {
                 .thenThrow(new IllegalStateException("上交所接口不可用"));
 
         // 首次拉取直接抛出异常
-        assertThrows(IllegalStateException.class, () -> marketService.etfFundList(false));
+        assertThrows(IllegalStateException.class, () -> marketService.etfFundList(false, "all"));
+    }
+
+    /// 拉取结果应按四大类填充分类信息，且可按分类过滤（池老师出品）
+    @Test
+    void shouldFillCategoryAndFilterByCategory() {
+        // 货币子类 05 与商品子类 06 各返回一只基金
+        when(sseFundController.listFunds(anyBoolean(), anyInt(), eq(1), anyString(), anyString(), anyString()))
+                .thenReturn(response(1, 1, List.of(fundWithSubClass("511990", "货币ETF", "05"), fundWithSubClass("518880", "黄金ETF", "06"))));
+        // 全量列表应填充分类代码与中文标签
+        List<SseFund> all = marketService.etfFundList(false, "all");
+        assertEquals("money", all.get(0).getCategory());
+        assertEquals("货币", all.get(0).getCategoryLabel());
+        assertEquals("commodity", all.get(1).getCategory());
+        assertEquals("商品", all.get(1).getCategoryLabel());
+        // 按货币分类过滤应只返回货币基金
+        List<SseFund> money = marketService.etfFundList(false, "money");
+        assertEquals(1, money.size());
+        assertEquals("511990", money.get(0).getFundCode());
+    }
+
+    /// 非法分类参数应直接拒绝
+    @Test
+    void shouldRejectInvalidCategory() {
+        // 未登记分类代码应抛出参数异常
+        assertThrows(IllegalArgumentException.class, () -> marketService.etfFundList(false, "unknown"));
     }
 
     /// 构造上交所基金列表响应
@@ -131,6 +156,14 @@ class MarketServiceImplTest {
         SseFund fund = new SseFund();
         fund.setFundCode(code);
         fund.setFundAbbr(abbr);
+        return fund;
+    }
+
+    /// 构造带子类别的上交所基金
+    private SseFund fundWithSubClass(String code, String abbr, String subClass) {
+        // 复用基础构造并补充子类别
+        SseFund fund = fund(code, abbr);
+        fund.setSubClass(subClass);
         return fund;
     }
 }

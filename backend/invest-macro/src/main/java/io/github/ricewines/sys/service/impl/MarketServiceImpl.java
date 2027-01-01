@@ -1,6 +1,7 @@
 // @author 池老师
 package io.github.ricewines.sys.service.impl;
 
+import io.github.ricewines.sys.constant.EtfCategory;
 import io.github.ricewines.sys.controller.MarketController;
 import io.github.ricewines.sys.controller.SseFundController;
 import io.github.ricewines.sys.model.SseFund;
@@ -30,9 +31,9 @@ public class MarketServiceImpl implements MarketService, MarketController {
     private static final String SQL_ID_FUND_LIST = "FUND_LIST";
     /// 每页数量（上交所接口实测支持 500，减少外部请求次数）
     private static final int PAGE_SIZE = 500;
-    /// 上交所基金子类别全集（01~38 中的有效子类）
+    /// 上交所基金子类别全集（01~38 中的有效子类；05 为货币 ETF，06 为黄金等商品 ETF）
     private static final List<String> SUB_CLASSES = List.of(
-            "01", "02", "03", "04", "06", "08", "09",
+            "01", "02", "03", "04", "05", "06", "08", "09",
             "31", "32", "33", "34", "35", "36", "37", "38"
     );
     /// 缓存有效期：30 分钟，避免每次打开行情页都触发多次外部请求
@@ -50,7 +51,24 @@ public class MarketServiceImpl implements MarketService, MarketController {
     private final Object refreshLock = new Object();
 
     @Override
-    public List<SseFund> etfFundList(boolean refresh) {
+    public List<SseFund> etfFundList(boolean refresh, String category) {
+        // 分类参数校验：all 或空表示不过滤，其余必须是合法分类代码
+        if (category != null && !category.isBlank() && !"all".equals(category) && !EtfCategory.isValid(category)) {
+            // 非法分类直接拒绝，避免静默返回全量造成误解
+            throw new IllegalArgumentException("未知的 ETF 分类：" + category);
+        }
+        // 读取（或刷新）全量列表
+        List<SseFund> all = loadFunds(refresh);
+        // 分类为空或 all 时直接返回全量（保持引用一致，便于缓存命中判断）
+        if (category == null || category.isBlank() || "all".equals(category)) {
+            return all;
+        }
+        // 按四大类过滤（Java 8 Stream）
+        return all.stream().filter(f -> category.equals(f.getCategory())).toList();
+    }
+
+    /// 读取全量 ETF 列表：优先缓存，必要时刷新并降级返回旧缓存
+    private List<SseFund> loadFunds(boolean refresh) {
         // 先读取当前快照，命中且未过期时直接返回，避免加锁
         CachedEtf snapshot = cached;
         if (!refresh && isValid(snapshot)) {
@@ -115,6 +133,13 @@ public class MarketServiceImpl implements MarketService, MarketController {
             log.info("上交所 ETF 列表拉取中，pageNo={}, pageCount={}, size={}", pageNo, pageCount, funds.size());
         }
         log.info("上交所 ETF 列表拉取完成，共 {} 只", funds.size());
+        // 按四大类（债券/股票/货币/商品）为每只基金填充分类代码与中文标签
+        funds.forEach(f -> {
+            // 归类到四大类之一
+            f.setCategory(EtfCategory.classify(f.getSubClass()));
+            // 填充分类中文标签
+            f.setCategoryLabel(EtfCategory.label(f.getCategory()));
+        });
         return funds;
     }
 

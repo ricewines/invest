@@ -39,7 +39,14 @@ Vue 3 + TypeScript + Vite
 - 页面路径：`/market`，位于 `invest-admin-page` 底部导航「行情」Tab，展示上交所 ETF 基金列表（代码、简称、全称、类型、跟踪指数、基金公司、基金经理、托管人、上市日期）。
 - 数据接口：`GET /market/etf-list`（`invest-macro`，默认前缀 `/invest/macro/api`）；`refresh=true` 强制刷新后端缓存，默认 30 分钟内存缓存，刷新失败时降级返回旧缓存。
 - 数据来源：上交所基金列表接口 `commonSoaQuery.do`（`sqlId=FUND_LIST`，`fundType=00`，分页合并）。
-- 页面支持按类型（股票ETF / 债券ETF / 黄金ETF / 其他）与关键字（代码、简称、指数、基金公司、基金经理）本地筛选，列表懒加载。
+- 四大类分类：后端按上交所 `subClass` 子类别将 ETF 归类为债券、股票、货币、商品四大类（响应字段 `category`/`categoryLabel`），货币 ETF（子类 05）与黄金等商品 ETF（子类 06）纳入抓取；接口支持 `category` 参数服务端过滤（`all/stock/bond/money/commodity`）。
+- 页面支持按四大类（股票 / 债券 / 货币 / 商品）与关键字（代码、简称、指数、基金公司、基金经理）本地筛选，列表懒加载。
+
+## 投资比例页面（invest-admin-page）
+
+- 页面路径：`/operation`（底部导航「操作」Tab），展示当月 AI 投资比例推荐（债券 / 股票 / 货币 / 商品四大类占比与更新时间）。
+- 数据接口：`GET /invest-ratio/monthly`（`invest-macro`）；推荐内容按「用户 + 月份」持久化存储（表 `INVEST_RATIO_MONTHLY`），同一用户同一月份查询结果一致；`refresh=true` 强制重新生成并覆盖本月记录。
+- 月度邮件任务（每月 5 号）与月度推荐共用同一 AI 生成逻辑（`/invest-ratio/position-add-and-adjust`）。
 
 ## 发布规范
 

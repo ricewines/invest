@@ -33,4 +33,10 @@ public class SseFund {
 
     @JsonProperty("TRUSTEE_NAME")
     private String trusteeName;
+
+    /// 四大类分类代码（服务端归类后填充：stock/bond/money/commodity/other）
+    private String category;
+
+    /// 四大类分类中文标签（服务端归类后填充：股票/债券/货币/商品/其他）
+    private String categoryLabel;
 }

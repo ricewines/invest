@@ -37,7 +37,14 @@ Both pages integrate with `invest-auth`. Email, username and password are all st
 - Route: `/market`, the "行情" tab in the bottom navigation of `invest-admin-page`; lists SSE ETF funds (code, abbreviation, full name, type, tracked index, fund company, fund manager, trustee, listing date).
 - API: `GET /market/etf-list` (`invest-macro`, default prefix `/invest/macro/api`); `refresh=true` forces refreshing the backend cache, which defaults to a 30-minute in-memory cache and falls back to the old cache when a refresh fails.
 - Data source: SSE fund list API `commonSoaQuery.do` (`sqlId=FUND_LIST`, `fundType=00`, merged across pages).
-- The page supports local filtering by type (stock ETF / bond ETF / gold ETF / other) and keyword (code, abbreviation, index, fund company, fund manager), with lazy loading.
+- Four-category classification: the backend classifies ETFs into bond / stock / money / commodity by the SSE `subClass` code (response fields `category` / `categoryLabel`); money-market ETFs (subclass 05) and gold/commodity ETFs (subclass 06) are included in fetching; the API supports server-side filtering via the `category` parameter (`all/stock/bond/money/commodity`).
+- The page supports local filtering by the four categories (stock / bond / money / commodity) and keyword (code, abbreviation, index, fund company, fund manager), with lazy loading.
+
+## Investment Ratio Page (invest-admin-page)
+
+- Route: `/operation` (the "操作" tab in the bottom navigation), showing the current month's AI investment-ratio recommendation (bond / stock / money / commodity weights and the update time).
+- API: `GET /invest-ratio/monthly` (`invest-macro`); the recommendation is persisted per "user + month" (table `INVEST_RATIO_MONTHLY`), so the same user gets the same content within one month; `refresh=true` forces regeneration and overwrites the current month's record.
+- The monthly email job (on the 5th day of each month) shares the same AI generation logic with the monthly recommendation (`/invest-ratio/position-add-and-adjust`).
 
 ## Release Conventions
 
