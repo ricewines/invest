@@ -48,11 +48,9 @@ cd ~/IdeaProjects/ricewines/invest/backend;
 
 ```shell
 cd ~/IdeaProjects/ricewines/invest/frontend
-```
 
 ### 1. 将环境变量版本号写入 package.json
 
-```powershell
 cd accounting-page;
 if ([string]::IsNullOrWhiteSpace($env:INVEST_VERSION)) { throw "INVEST_VERSION 未设置" }
 npm pkg set "version=$env:INVEST_VERSION";
@@ -74,10 +72,8 @@ if ($pkgVersion -eq $envVersion) {
     Write-Error "❌ 版本不匹配！package.json:$pkgVersion , INVEST_VERSION:$envVersion";
 };
 cd ..;
-```
 ### 2. 将环境变量版本号写入 package.json
 
-```powershell
 cd invest-admin-page;
 if ([string]::IsNullOrWhiteSpace($env:INVEST_VERSION)) { throw "INVEST_VERSION 未设置" }
 npm pkg set "version=$env:INVEST_VERSION";
@@ -98,9 +94,6 @@ if ($pkgVersion -eq $envVersion) {
     Write-Error "❌ 版本不匹配！package.json:$pkgVersion , INVEST_VERSION:$envVersion"
 };
 cd ..;
-```
-
-```shell
 cd accounting-page ;npm install; npm run build ; cd ..;
 cd invest-admin-page ; npm install; npm run build ; cd ..;
 ```
@@ -110,7 +103,7 @@ cd invest-admin-page ; npm install; npm run build ; cd ..;
 ### 5 Git 提交、打标签、推送发布流程
 
 ```shell
-git add . ; git commit -m "feat: 数据库路径错误处理 #44" ; 
+git add . ; git commit -m "feat: 前后端合并 #47" ; 
 # 拉取主线代码变基
 git pull origin main --rebase ;
 git tag -a v$env:INVEST_VERSION -m "发布版本$env:INVEST_VERSION" ;
