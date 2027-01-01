@@ -65,8 +65,8 @@ for (const app of apps) {
 const appLinks = apps.map((app) =>
   `    <li><a href="${basePrefix}${app.name}/">${app.title}（${app.name}）</a></li>`
 ).join('\n')
-// 后端站点文档已在 _site/site/ 时，导航页追加文档入口（由 Publish Backend Site 工作流发布）
-const siteLink = fs.existsSync(path.join(siteDir, 'site'))
+// 后端站点文档工作树（gh-pages 分支检出目录）存在时，导航页追加文档入口（由 Publish Backend Site 工作流发布）
+const siteLink = fs.existsSync(path.join(rootDir, 'gh-pages-site'))
   ? `    <li><a href="${basePrefix}site/">后端站点文档（backend site）</a></li>\n`
   : ''
 // 根首页 HTML 内容，包含「池老师出品」署名

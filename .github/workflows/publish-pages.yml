@@ -82,17 +82,19 @@ jobs:
           # 拉取 gh-pages 分支（后端 Maven 站点文档，由 Publish Backend Site 工作流发布），不存在时跳过
           git fetch origin gh-pages --depth=1 2>/dev/null || echo "gh-pages 分支拉取失败，跳过"
           if git rev-parse --verify origin/gh-pages >/dev/null 2>&1; then
-            # 用 worktree 检出 gh-pages 内容并并入 /site/ 子路径
+            # 用 worktree 检出 gh-pages 内容（先于脚本运行，供导航页判断是否追加文档入口）
             git worktree add gh-pages-site origin/gh-pages
+            # 先运行组装脚本生成前端站点（脚本会重建 _site），再把文档并入 /site/ 子路径
+            node .github/scripts/assemble-pages.mjs
             mkdir -p _site/site
             cp -r gh-pages-site/. _site/site/
             rm -rf _site/site/.git
             git worktree remove --force gh-pages-site
             echo "后端站点文档已并入 _site/site/"
           else
+            node .github/scripts/assemble-pages.mjs
             echo "gh-pages 不存在，跳过后端文档合并"
           fi
-          node .github/scripts/assemble-pages.mjs
 
       # 配置 Pages（enablement 允许在 Pages 未启用时自动启用）
       - name: Configure Pages
