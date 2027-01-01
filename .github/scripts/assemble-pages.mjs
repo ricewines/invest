@@ -3,14 +3,14 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-// 前端工程根目录（脚本位于 .github/scripts 下，向上两级为仓库根，前端统一位于 invest-page 下）
+// 前端工程根目录（脚本位于 .github/scripts 下，向上两级为仓库根，前端统一位于 frontend 下）
 const rootDir = path.resolve(import.meta.dirname, '..', '..')
-const frontDir = path.join(rootDir, 'invest-page')
+const frontDir = path.join(rootDir, 'frontend')
 // 站点输出目录，供 actions/upload-pages-artifact 上传
 const siteDir = path.join(rootDir, '_site')
 // GitHub Pages 仓库站点路径前缀，例如 /invest
 const repoName = (process.env.PAGES_REPO || 'invest').trim().replace(/^\/+|\/+$/g, '')
-// 页面基路径前缀，例如 /invest-page/accounting-page/
+// 页面基路径前缀，例如 /invest/accounting-page/
 const basePrefix = `/${repoName}/`
 
 // 两个子应用的名称与页面标题，统一登记便于扩展
@@ -26,7 +26,7 @@ fs.mkdirSync(siteDir, { recursive: true })
 
 // 遍历两个子应用，复制各自 dist 目录并注入 SPA 路径恢复脚本
 for (const app of apps) {
-  // 构建产物源目录（前端工程位于 invest-page 下）
+  // 构建产物源目录（前端工程位于 frontend 下）
   const distDir = path.join(frontDir, app.name, 'dist')
   // 目标目录，例如 _site/accounting-page
   const targetDir = path.join(siteDir, app.name)
@@ -100,7 +100,7 @@ const fallbackHtml = `<!doctype html>
   <!-- 池老师出品：GitHub Pages SPA 路由回退脚本 -->
   <script>
   (function () {
-    // 当前访问路径（含查询参数），例如 /invest-page/accounting-page/login
+    // 当前访问路径（含查询参数），例如 /invest/accounting-page/login
     var original = window.location.pathname + window.location.search;
     // 遍历子应用基路径，匹配当前请求所属的子应用
     var bases = ${JSON.stringify(apps.map((app) => basePrefix + app.name + '/'))};

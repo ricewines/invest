@@ -8,8 +8,8 @@ on:
     tags:
       - 'v*'
     paths:
-      - 'invest-page/accounting-page/**'
-      - 'invest-page/invest-admin-page/**'
+      - 'frontend/accounting-page/**'
+      - 'frontend/invest-admin-page/**'
       - '.github/workflows/publish-pages.yml'
       - '.github/scripts/assemble-pages.mjs'
   workflow_dispatch:
@@ -41,7 +41,7 @@ jobs:
 
       # 构建账务页面：base 带仓库名以适配 GitHub Pages 子路径
       - name: Build accounting-page
-        working-directory: invest-page/accounting-page
+        working-directory: frontend/accounting-page
         env:
           # 站点静态资源公共前缀，例如 /invest/accounting-page/
           VITE_PUBLIC_BASE: /${{ github.event.repository.name }}/accounting-page/
@@ -58,7 +58,7 @@ jobs:
 
       # 构建投资管理后台页面：base 同样带仓库名
       - name: Build invest-admin-page
-        working-directory: invest-page/invest-admin-page
+        working-directory: frontend/invest-admin-page
         env:
           # 站点静态资源公共前缀，例如 /invest/invest-admin-page/
           VITE_PUBLIC_BASE: /${{ github.event.repository.name }}/invest-admin-page/

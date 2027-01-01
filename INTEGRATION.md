@@ -28,7 +28,7 @@
 |------|----------|------|--------------|
 | invest-admin-page | `invest-admin` | 6014 | /invest-admin-page |
 | accounting-page | `invest-accounting` | 6015 | /accounting-page |
-| （保留）原 invest 前端 | `invest-page` | 6104 | — |（clientId 保留；前端工程现位于本仓库 `invest-page/` 目录）
+| （保留）原 invest 前端 | `invest-page` | 6104 | — |（clientId 保留；前端工程现位于本仓库 `frontend/` 目录）
 
 **token 携带 clientId**，业务服务校验 token 中的 clientId 与自身配置一致——A 系统的 token 无法访问 B 系统。新 clientId 由 `V2__register_frontend_clients.sql` 自动注册（重启 auth 后 Flyway 应用）。
 
@@ -37,7 +37,7 @@
 1. Redis（本机 6379）
 2. `invest-auth`（:6013）
 3. `invest-macro`（:6012）、`invest-accounting`（:6011）
-4. 前端 `invest-admin-page`（:6014）、`accounting-page`（:6015）（前端工程位于本仓库 `invest-page/` 目录）
+4. 前端 `invest-admin-page`（:6014）、`accounting-page`（:6015）（前端工程位于本仓库 `frontend/` 目录）
 
 > ⚠️ `accounting-page` 原 dev 端口 6013 与 auth 服务冲突，已改为 **6015**，V2 注册表中的 redirectUris 与文档均已同步。
 

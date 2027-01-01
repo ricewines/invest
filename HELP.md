@@ -22,8 +22,10 @@ echo "INVEST_VERSION=$env:INVEST_VERSION";
 
 ### 2 切换项目目录
 
+后端 Maven 工程位于 `backend/`，Maven 相关命令均需在 `backend/` 下执行：
+
 ```shell
-cd ~/IdeaProjects/ricewines/invest/;
+cd ~/IdeaProjects/ricewines/invest/backend;
 ```
 
 ### 4 版本升级操作
@@ -83,13 +85,13 @@ git checkout main;
 Remove-Item -Recurse -Force target/ ;
 ```
 
-### 6 前端（invest-page）构建与发布
+### 6 前端（frontend）构建与发布
 
-前端工程位于 `invest-page/`（`accounting-page`、`invest-admin-page` 两个子项目），详细操作见 `invest-page/HELP.md`，要点如下：
+前端工程位于 `frontend/`（原 `invest-page/`，含 `accounting-page`、`invest-admin-page` 两个子项目），详细操作见 `frontend/HELP.md`，要点如下：
 
 ```shell
 # 进入前端目录
-cd ~/IdeaProjects/ricewines/invest/invest-page ;
+cd ~/IdeaProjects/ricewines/invest/frontend ;
 
 # 本地构建两个子项目（发布路径前缀按 GitHub Pages 子路径注入）
 cd accounting-page ; MSYS_NO_PATHCONV=1 VITE_PUBLIC_BASE=/invest/accounting-page/ npm run build ; cd .. ;

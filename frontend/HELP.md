@@ -18,7 +18,7 @@ echo "INVEST_VERSION=$env:INVEST_VERSION";
 ```
 
 ```shell
-cd ~/IdeaProjects/ricewines/invest/invest-page
+cd ~/IdeaProjects/ricewines/invest/frontend
 ```
 
 ### 1. 将环境变量版本号写入 package.json
@@ -166,7 +166,7 @@ cd ./invest-admin-page ; npm publish; cd ..;
 
 ### 8.3 触发发布
 
-1. 推送 `v*` 版本标签且改动涉及 `invest-page/accounting-page/**`、`invest-page/invest-admin-page/**` 或工作流文件时自动触发（工作流位于 invest 仓库根 `.github/workflows/publish-pages.yml`）。
+1. 推送 `v*` 版本标签且改动涉及 `frontend/accounting-page/**`、`frontend/invest-admin-page/**` 或工作流文件时自动触发（工作流位于 invest 仓库根 `.github/workflows/publish-pages.yml`）。
 2. 或在 GitHub 仓库 `ricewines/invest` 的 `Actions → Publish Pages → Run workflow` 手动触发。
 3. 注意：同一 `v*` 标签会同时触发后端 Maven Central 发布（`release.yml`）与前端 npm 发布（`publish-npm.yml`），两者互不影响。
 
@@ -186,7 +186,7 @@ cd ./invest-admin-page ; npm publish; cd ..;
 ### 8.5 本地模拟 Pages 构建
 
 ```bash
-cd ~/IdeaProjects/ricewines/invest/invest-page
+cd ~/IdeaProjects/ricewines/invest/frontend
 cd accounting-page
 MSYS_NO_PATHCONV=1 VITE_PUBLIC_BASE=/invest/accounting-page/ npm run build
 cd ../invest-admin-page
@@ -195,6 +195,6 @@ cd ../..
 PAGES_REPO=invest node .github/scripts/assemble-pages.mjs
 ```
 
-（前端工程位于 invest 仓库 `invest-page/` 下，组装脚本位于仓库根 `.github/scripts/`；Windows Git Bash 需 `MSYS_NO_PATHCONV=1` 防止把 `/invest/...` 转成 Windows 路径；PowerShell / Linux 无需此设置。）
+（前端工程位于 invest 仓库 `frontend/` 下，组装脚本位于仓库根 `.github/scripts/`；Windows Git Bash 需 `MSYS_NO_PATHCONV=1` 防止把 `/invest/...` 转成 Windows 路径；PowerShell / Linux 无需此设置。）
 
 池老师出品

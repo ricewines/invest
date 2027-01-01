@@ -24,4 +24,5 @@ jobs:
           gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
           cache: maven
       - name: Publish to Apache Maven Central
+        working-directory: backend
         run: mvn clean deploy -Dspring-boot.repackage.skip=true -Dgpg.arguments=--pinentry-mode,loopback

@@ -1,6 +1,6 @@
 # invest-page 前端项目
 
-> 原独立仓库 `ricewines/invest-page` 已并入 `ricewines/invest` 仓库，前端统一位于本仓库 `invest-page/` 目录，与后端模块（`invest-auth`、`invest-accounting`、`invest-macro`）同仓管理。
+> 原独立仓库 `ricewines/invest-page` 已并入 `ricewines/invest` 仓库，前端统一位于本仓库 `frontend/` 目录（原 `invest-page/`），与后端工程（`backend/` 下的 `invest-auth`、`invest-accounting`、`invest-macro`）同仓管理。
 
 ## 技术栈
 
@@ -54,8 +54,8 @@ Vue 3 + TypeScript + Vite
 | 站点路径 | 对应子模块 | 说明 |
 |----------|------------|------|
 | `/invest/` | invest 仓库根 `.github/scripts/assemble-pages.mjs` 生成 | 两个前端入口导航页 |
-| `/invest/accounting-page/` | `invest-page/accounting-page` | 账务页面 |
-| `/invest/invest-admin-page/` | `invest-page/invest-admin-page` | 投资管理后台 |
+| `/invest/accounting-page/` | `frontend/accounting-page` | 账务页面 |
+| `/invest/invest-admin-page/` | `frontend/invest-admin-page` | 投资管理后台 |
 
 - 构建时通过 `VITE_PUBLIC_BASE` 自动注入仓库子路径，路由与静态资源均适配 GitHub Pages。
 - 通过 `404.html` + 入口 HTML 恢复脚本支持 Vue Router history 模式深链接访问。

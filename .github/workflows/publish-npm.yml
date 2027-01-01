@@ -21,10 +21,10 @@ jobs:
       # 单个包失败不影响另一个包继续发布
       fail-fast: false
       matrix:
-        # 待发布的子项目目录（前端整体位于 invest-page 下）
+        # 待发布的子项目目录（前端整体位于 frontend 下）
         include:
-          - dir: invest-page/accounting-page
-          - dir: invest-page/invest-admin-page
+          - dir: frontend/accounting-page
+          - dir: frontend/invest-admin-page
     steps:
       # 检出仓库源码
       - name: Checkout
