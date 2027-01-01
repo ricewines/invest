@@ -29,13 +29,13 @@ jobs:
     steps:
       # 检出仓库源码（完整历史，便于创建 gh-pages 分支）
       - name: checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       # 安装 JDK 25（与后端工程要求一致）
       - name: Setup Java JDK 25
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           java-version: '25'
           distribution: temurin

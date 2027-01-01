@@ -31,11 +31,11 @@ jobs:
     steps:
       # 检出仓库源码
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # 安装 Node.js 运行环境（Vite 7/8 需要 Node 20.19+ 或 22.12+）
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '26.15.1'
 
@@ -98,13 +98,13 @@ jobs:
 
       # 配置 Pages（enablement 允许在 Pages 未启用时自动启用）
       - name: Configure Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
         with:
           enablement: true
 
       # 上传 _site 作为 Pages 部署制品
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
@@ -118,4 +118,4 @@ jobs:
       # 将制品发布到 GitHub Pages
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

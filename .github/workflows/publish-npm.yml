@@ -28,11 +28,11 @@ jobs:
     steps:
       # 检出仓库源码
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # 安装 Node.js（与本地开发环境保持一致）
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '26.15.1'
           # 配置 npm 官方仓库，publish 时使用 NODE_AUTH_TOKEN
