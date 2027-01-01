@@ -7,6 +7,7 @@ io.github.ricewines.auth.constant
 io.github.ricewines.auth.constant.enums
 io.github.ricewines.auth.controller
 io.github.ricewines.auth.exception
+io.github.ricewines.auth.ldap
 io.github.ricewines.auth.model
 io.github.ricewines.auth.model.dto
 io.github.ricewines.auth.model.po
