@@ -4,3 +4,6 @@ spring:
   data:
     redis:
       host: chixuehuidocker-redis
+auth:
+  ldap:
+    url: ldap://openldap:389

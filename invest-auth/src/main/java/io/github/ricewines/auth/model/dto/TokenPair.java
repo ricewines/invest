@@ -24,4 +24,6 @@ public class TokenPair {
     private Long userId;
     /// 接入系统标识
     private String clientId;
+    /// 资料是否已完善：false 表示邮箱注册后尚未设置用户名与密码，前端需跳转完善资料页
+    private Boolean profileCompleted;
 }

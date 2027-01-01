@@ -28,3 +28,5 @@ replay_pid*
 build/**
 /**/build/**
 /**/target/**
+# Pages 站点组装输出目录
+/_site/

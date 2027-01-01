@@ -82,3 +82,22 @@ git checkout main;
 ```shell
 Remove-Item -Recurse -Force target/ ;
 ```
+
+### 6 前端（invest-page）构建与发布
+
+前端工程位于 `invest-page/`（`accounting-page`、`invest-admin-page` 两个子项目），详细操作见 `invest-page/HELP.md`，要点如下：
+
+```shell
+# 进入前端目录
+cd ~/IdeaProjects/ricewines/invest/invest-page ;
+
+# 本地构建两个子项目（发布路径前缀按 GitHub Pages 子路径注入）
+cd accounting-page ; MSYS_NO_PATHCONV=1 VITE_PUBLIC_BASE=/invest/accounting-page/ npm run build ; cd .. ;
+cd invest-admin-page ; MSYS_NO_PATHCONV=1 VITE_PUBLIC_BASE=/invest/invest-admin-page/ npm run build ; cd ../.. ;
+
+# 本地模拟 Pages 站点组装（产物在仓库根 _site/）
+PAGES_REPO=invest node .github/scripts/assemble-pages.mjs ;
+```
+
+- 线上发布：推送 `v*` 标签（或 `Actions → Publish Pages / Publish npm → Run workflow` 手动触发）。
+- 线上地址：`https://ricewines.github.io/invest/`；npm 发布需 invest 仓库 Secret `NPM_TOKEN`。

@@ -1,0 +1,105 @@
+# @author 池老师
+# 池老师出品：前端页面 GitHub Actions 自动构建并发布到 GitHub Pages
+name: Publish Pages
+
+# 触发条件：main 分支推送前端或工作流文件，或手动触发
+on:
+  push:
+    tags:
+      - 'v*'
+    paths:
+      - 'invest-page/accounting-page/**'
+      - 'invest-page/invest-admin-page/**'
+      - '.github/workflows/publish-pages.yml'
+      - '.github/scripts/assemble-pages.mjs'
+  workflow_dispatch:
+
+# 赋予 Pages 部署所需的只读内容、Pages 写入与 OIDC 权限
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同一并发组只保留最新一次部署，避免多分支同时部署冲突
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # 检出仓库源码
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 安装 Node.js 运行环境（Vite 7/8 需要 Node 20.19+ 或 22.12+）
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '26.15.1'
+
+      # 构建账务页面：base 带仓库名以适配 GitHub Pages 子路径
+      - name: Build accounting-page
+        working-directory: invest-page/accounting-page
+        env:
+          # 站点静态资源公共前缀，例如 /invest/accounting-page/
+          VITE_PUBLIC_BASE: /${{ github.event.repository.name }}/accounting-page/
+          # 后端认证中心地址前缀，未配置仓库变量时沿用本地相对代理路径
+          VITE_AUTH_API_BASE: ${{ vars.VITE_AUTH_API_BASE }}
+          # 账务业务接口地址前缀，未配置时沿用本地相对代理路径
+          VITE_ACCOUNTING_API_BASE: ${{ vars.VITE_ACCOUNTING_API_BASE }}
+          # 发布平台分享码：跨域调用 WorkBuddy 应用域名后端时通过 query 参数过平台门禁
+          VITE_SHARECODE: ${{ vars.VITE_SHARECODE }}
+        run: |
+          npm install
+          # VITE_PUBLIC_BASE 由 vite.config.ts 读取，自动适配 Pages 子路径
+          npm run build
+
+      # 构建投资管理后台页面：base 同样带仓库名
+      - name: Build invest-admin-page
+        working-directory: invest-page/invest-admin-page
+        env:
+          # 站点静态资源公共前缀，例如 /invest/invest-admin-page/
+          VITE_PUBLIC_BASE: /${{ github.event.repository.name }}/invest-admin-page/
+          # 后端认证中心地址前缀，未配置仓库变量时沿用本地相对代理路径
+          VITE_AUTH_API_BASE: ${{ vars.VITE_AUTH_API_BASE }}
+          # 宏/短信业务接口地址前缀，未配置时沿用本地相对代理路径
+          VITE_MACRO_API_BASE: ${{ vars.VITE_MACRO_API_BASE }}
+          # 发布平台分享码：跨域调用 WorkBuddy 应用域名后端时通过 query 参数过平台门禁
+          VITE_SHARECODE: ${{ vars.VITE_SHARECODE }}
+        run: |
+          npm install
+          # VITE_PUBLIC_BASE 由 vite.config.ts 读取，自动适配 Pages 子路径
+          npm run build
+
+      # 合并两个构建产物，生成导航首页与 SPA 404 回退页
+      - name: Assemble site
+        env:
+          # 仓库名用于生成 GitHub Pages 站点路径前缀
+          PAGES_REPO: ${{ github.event.repository.name }}
+        run: node .github/scripts/assemble-pages.mjs
+
+      # 配置 Pages（enablement 允许在 Pages 未启用时自动启用）
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      # 上传 _site 作为 Pages 部署制品
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      # 将制品发布到 GitHub Pages
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

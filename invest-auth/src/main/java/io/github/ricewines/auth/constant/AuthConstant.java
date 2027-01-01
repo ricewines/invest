@@ -33,6 +33,12 @@ public final class AuthConstant {
     /// 开发模式固定验证码
     public static final String DEV_FIXED_CODE = "123456";
 
+    /// 账号密码最小长度
+    public static final int PASSWORD_MIN_LENGTH = 8;
+
+    /// 账号密码最大长度
+    public static final int PASSWORD_MAX_LENGTH = 64;
+
     /// JWT payload 键
     public static final String PAYLOAD_USER_ID = "userId";
     public static final String PAYLOAD_CLIENT_ID = "clientId";

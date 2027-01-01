@@ -11,7 +11,7 @@
     </parent>
     <artifactId>invest-auth</artifactId>
     <name>invest-auth</name>
-    <description>统一认证微服务：多应用接入、邮箱/手机验证码登录、JWT 令牌签发与校验</description>
+    <description>统一认证微服务：多应用接入、邮箱验证码/账号密码/LDAP(OpenLDAP) 登录与注册、JWT 令牌签发与校验</description>
     <dependencies>
         <!-- JWT 令牌：复用 Hutool JWT，零新增依赖，便于移植到 seenings -->
         <dependency>

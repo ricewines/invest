@@ -50,12 +50,24 @@ auth:
     refresh-ttl: 7d
     issuer: invest-auth
   code:
-    # dev 模式：固定验证码 123456，不真实发送。生产设为 false
-    dev-mode: ${INVEST_AUTH_CODE_DEV_MODE:true}
+    # dev 模式：固定验证码 123456，不真实发送。默认关闭；本地 chixuehui profile 已开启
+    dev-mode: ${INVEST_AUTH_CODE_DEV_MODE:false}
     ttl-seconds: 300
     send-interval-seconds: 60
     length: 6
     max-attempts: 5
+  # OpenLDAP 认证（默认连接本机 389 端口，容器名 openldap）
+  ldap:
+    enabled: ${INVEST_AUTH_LDAP_ENABLED:true}
+    url: ${INVEST_AUTH_LDAP_URL:ldap://localhost:389}
+    base-dn: dc=ricewines,dc=github,dc=io
+    user-dn-pattern: uid={0},ou=user,dc=ricewines,dc=github,dc=io
+    # 用户条目父节点与管理员账号：注册/完善资料/改密/绑定邮箱时由服务端写入目录
+    user-base-dn: ou=user,dc=ricewines,dc=github,dc=io
+    admin-dn: ${INVEST_AUTH_LDAP_ADMIN_DN:cn=admin,dc=ricewines,dc=github,dc=io}
+    admin-password: ${INVEST_AUTH_LDAP_ADMIN_PASSWORD:poolpool}
+    connect-timeout-millis: 3000
+    read-timeout-millis: 5000
 
 ---
 # 本地开发环境：classpath 内置配置 + 外部可选覆盖（外部文件可改本机数据库路径而不重新打包）

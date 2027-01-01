@@ -1,0 +1,57 @@
+# @author 池老师
+# 池老师出品：前端页面 npm 包发布流水线（accounting-page / invest-admin-page）
+name: Publish npm
+
+# 触发条件：推送 v* 版本标签自动发布，或手动触发补发
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+# 仅需读取仓库内容权限
+permissions:
+  contents: read
+
+jobs:
+  # 两个前端子项目分别构建并发布，互不影响
+  publish:
+    runs-on: ubuntu-latest
+    strategy:
+      # 单个包失败不影响另一个包继续发布
+      fail-fast: false
+      matrix:
+        # 待发布的子项目目录（前端整体位于 invest-page 下）
+        include:
+          - dir: invest-page/accounting-page
+          - dir: invest-page/invest-admin-page
+    steps:
+      # 检出仓库源码
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 安装 Node.js（与本地开发环境保持一致）
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '26.15.1'
+          # 配置 npm 官方仓库，publish 时使用 NODE_AUTH_TOKEN
+          registry-url: 'https://registry.npmjs.org/'
+
+      # 安装依赖（不生成/提交 lock 文件）
+      - name: Install dependencies
+        working-directory: ${{ matrix.dir }}
+        run: npm install --no-audit --no-fund
+
+      # 发布前先构建校验，避免把编译不过的版本发上仓库
+      - name: Build
+        working-directory: ${{ matrix.dir }}
+        run: npm run build
+
+      # 发布到 npm 仓库
+      - name: Publish to npm
+        working-directory: ${{ matrix.dir }}
+        run: npm publish --access public
+        env:
+          # npm 访问令牌，在仓库 Secrets 中配置 NPM_TOKEN
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

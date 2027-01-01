@@ -1,0 +1,10 @@
+node_modules/
+dist/
+/.idea/CoolRequestSetting.xml
+/.idea/invest-page.iml
+/.idea/misc.xml
+/.idea/modules.xml
+/.idea/vcs.xml
+/.idea/workspace.xml
+/*/package-lock.json
+/_site/

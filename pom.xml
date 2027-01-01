@@ -6,7 +6,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.2.0</version>
+        <version>4.2.1</version>
         <relativePath/>
     </parent>
     <groupId>io.github.ricewines</groupId>
@@ -22,7 +22,7 @@
         <java.version>25</java.version>
         <jsoup.version>1.24.1</jsoup.version>
         <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
-        <mapstruct.version>1.6.3</mapstruct.version>
+        <mapstruct.version>1.7.0</mapstruct.version>
         <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
         <maven-gpg-plugin.version>3.2.8</maven-gpg-plugin.version>
         <maven-pmd-plugin.version>3.28.0</maven-pmd-plugin.version>
@@ -31,14 +31,19 @@
         <maven-jxr-plugin.version>3.6.0</maven-jxr-plugin.version>
         <maven-scm-publish-plugin.version>3.3.0</maven-scm-publish-plugin.version>
         <maven-site-plugin.version>3.22.0</maven-site-plugin.version>
-        <maven-surefire-report-plugin.version>3.6.1</maven-surefire-report-plugin.version>
+        <maven-surefire-report-plugin.version>3.7.0</maven-surefire-report-plugin.version>
         <minio.version>9.0.4</minio.version>
-        <poi.version>6.0.0</poi.version>
-        <spring-ai.version>2.1.0</spring-ai.version>
-        <spring-cloud.version>2026.0.0</spring-cloud.version>
-        <springdoc-openapi.version>3.2.1</springdoc-openapi.version>
+        <poi.version>6.0.1</poi.version>
+        <spring-ai.version>2.1.1</spring-ai.version>
+        <spring-cloud.version>2026.0.1</spring-cloud.version>
+        <springdoc-openapi.version>3.3.1</springdoc-openapi.version>
         <therapi-runtime-javadoc.version>0.16.0</therapi-runtime-javadoc.version>
-        <zxing.version>3.5.4</zxing.version>
+        <zxing.version>3.6.0</zxing.version>
+        <!-- 覆盖 Spring Boot BOM 管理的插件与依赖版本，统一升级至最新稳定版（池老师出品） -->
+        <maven-source-plugin.version>3.5.0</maven-source-plugin.version>
+        <maven-surefire-plugin.version>3.7.0</maven-surefire-plugin.version>
+        <versions-maven-plugin.version>2.26.0</versions-maven-plugin.version>
+        <mockito.version>5.25.0</mockito.version>
     </properties>
     <dependencyManagement>
         <dependencies>
@@ -76,6 +81,12 @@
                 <groupId>org.mapstruct</groupId>
                 <artifactId>mapstruct</artifactId>
                 <version>${mapstruct.version}</version>
+            </dependency>
+            <!-- JUnit Jupiter 版本：直接管理以优先于 commonmark-parent 导入的 5.13.1，与 Spring Boot 4.2.1 的 6.1.3 对齐（池老师出品） -->
+            <dependency>
+                <groupId>org.junit.jupiter</groupId>
+                <artifactId>junit-jupiter</artifactId>
+                <version>${junit-jupiter.version}</version>
             </dependency>
             <!--import 从前往后引用-->
             <dependency>

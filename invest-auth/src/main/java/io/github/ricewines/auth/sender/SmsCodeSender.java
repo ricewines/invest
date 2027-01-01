@@ -7,13 +7,13 @@ import org.springframework.stereotype.Component;
 
 /// 手机短信验证码发送通道（生产环境占位实现）
 ///
-/// 生产环境启用（auth.code.dev-mode=false）。当前为占位实现，接入第三方短信平台时：
+/// 默认启用（auth.code.dev-mode=false 或未配置）。当前为占位实现，接入第三方短信平台时：
 /// 1. 在此注入短信服务商 SDK（阿里云 / 腾讯云 / 短信宝等）；
 /// 2. 调用 send 接口下发验证码；
 /// 3. 密钥通过环境变量注入，禁止硬编码。
 @Slf4j
 @Component
-@ConditionalOnProperty(prefix = "auth.code", name = "dev-mode", havingValue = "false")
+@ConditionalOnProperty(prefix = "auth.code", name = "dev-mode", havingValue = "false", matchIfMissing = true)
 public class SmsCodeSender implements CodeSender {
 
     @Override

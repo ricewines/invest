@@ -1,0 +1,21 @@
+{
+  "name": "accounting-page",
+  "version": "0.1.47",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "npm-install": "npm install",
+    "preview": "vite preview",
+    "update-check": "npm install --no-save npm-check && npm-check -u"
+  },
+  "dependencies": {
+    "axios": "^1.23.0",
+    "vant": "^4.10.2",
+    "vue-router": "^5.7.7"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.1.2",
+    "@vue/tsconfig": "^0.9.1"
+  }
+}
