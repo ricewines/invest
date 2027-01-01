@@ -15,10 +15,15 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
-/// 行情服务实现：拉取上交所 ETF 基金列表并做内存缓存（池老师出品）
+/// 行情服务实现：合并上交所与深交所 ETF 基金列表并做内存缓存（池老师出品）
 @Slf4j
 @Service
 @RestController
@@ -43,6 +48,8 @@ public class MarketServiceImpl implements MarketService, MarketController {
 
     /// 上交所基金列表远程客户端
     private final SseFundController sseFundController;
+    /// 深交所 ETF 基本信息服务（直连 API + Redis 1 天缓存）
+    private final SzseEtfService szseEtfService;
 
     /// 内存缓存快照（volatile 保证可见性）
     private volatile CachedEtf cached;
@@ -81,8 +88,8 @@ public class MarketServiceImpl implements MarketService, MarketController {
                 return snapshot.funds();
             }
             try {
-                // 远程拉取全部 ETF 基金并写入新快照
-                List<SseFund> funds = List.copyOf(fetchAllEtfFunds());
+                // 拉取沪深两市 ETF 基金并合并写入新快照
+                List<SseFund> funds = List.copyOf(fetchAllEtfFunds(refresh));
                 cached = new CachedEtf(System.currentTimeMillis() + CACHE_TTL.toMillis(), funds);
                 return funds;
             } catch (RuntimeException e) {
@@ -101,8 +108,8 @@ public class MarketServiceImpl implements MarketService, MarketController {
         return snapshot != null && System.currentTimeMillis() < snapshot.expireAt();
     }
 
-    /// 分页拉取上交所全部 ETF 基金
-    private List<SseFund> fetchAllEtfFunds() {
+    /// 分页拉取上交所全部 ETF 基金，并合并深交所 ETF 数据
+    private List<SseFund> fetchAllEtfFunds(boolean refresh) {
         // 拼接子类别查询参数，如 01,02,03...
         String subClass = String.join(",", SUB_CLASSES);
         // 先请求第一页，获取总页数与首页数据
@@ -133,14 +140,26 @@ public class MarketServiceImpl implements MarketService, MarketController {
             log.info("上交所 ETF 列表拉取中，pageNo={}, pageCount={}, size={}", pageNo, pageCount, funds.size());
         }
         log.info("上交所 ETF 列表拉取完成，共 {} 只", funds.size());
-        // 按四大类（债券/股票/货币/商品）为每只基金填充分类代码与中文标签
+        // 按四大类（债券/股票/货币/商品）为每只上交所基金填充分类代码与中文标签
         funds.forEach(f -> {
             // 归类到四大类之一
             f.setCategory(EtfCategory.classify(f.getSubClass()));
             // 填充分类中文标签
             f.setCategoryLabel(EtfCategory.label(f.getCategory()));
+            // 标记交易所来源
+            f.setExchange("SSE");
         });
-        return funds;
+        // 拉取深交所 ETF 列表（直连 API + Redis 1 天缓存，异常时降级为空列表）
+        List<SseFund> szseFunds = szseEtfService.fetch(refresh);
+        log.info("深交所 ETF 列表返回 {} 只，开始合并两市数据", szseFunds.size());
+        // 合并沪深两市数据：按基金代码去重（保序），再按代码排序便于展示
+        return Stream.concat(funds.stream(), szseFunds.stream())
+                .filter(Objects::nonNull)
+                .filter(f -> f.getFundCode() != null && !f.getFundCode().isBlank())
+                .collect(Collectors.toMap(SseFund::getFundCode, Function.identity(), (a, b) -> a, LinkedHashMap::new))
+                .values().stream()
+                .sorted(Comparator.comparing(SseFund::getFundCode))
+                .toList();
     }
 
     /// 提取单页响应中的基金列表，过滤空值

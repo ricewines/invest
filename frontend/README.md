@@ -37,11 +37,17 @@ Vue 3 + TypeScript + Vite
 
 ## 行情页面（invest-admin-page）
 
-- 页面路径：`/market`，位于 `invest-admin-page` 底部导航「行情」Tab，展示上交所 ETF 基金列表（代码、简称、全称、类型、跟踪指数、基金公司、基金经理、托管人、上市日期）。
-- 数据接口：`GET /market/etf-list`（`invest-macro`，默认前缀 `/invest/macro/api`）；`refresh=true` 强制刷新后端缓存，默认 30 分钟内存缓存，刷新失败时降级返回旧缓存。
-- 数据来源：上交所基金列表接口 `commonSoaQuery.do`（`sqlId=FUND_LIST`，`fundType=00`，分页合并）。
-- 四大类分类：后端按上交所 `subClass` 子类别将 ETF 归类为债券、股票、货币、商品四大类（响应字段 `category`/`categoryLabel`），货币 ETF（子类 05）与黄金等商品 ETF（子类 06）纳入抓取；接口支持 `category` 参数服务端过滤（`all/stock/bond/money/commodity`）。
-- 页面支持按四大类（股票 / 债券 / 货币 / 商品）与关键字（代码、简称、指数、基金公司、基金经理）本地筛选，列表懒加载。
+- 页面路径：`/market`，位于 `invest-admin-page` 底部导航「行情」Tab，展示沪深两市 ETF 基金列表（代码、简称、交易所、全称、四大类、跟踪指数、基金公司、基金经理、托管人、上市日期、深交所当前规模）。
+- 数据接口：`GET /market/etf-list`（`invest-macro`，默认前缀 `/invest/macro/api`）；`refresh=true` 强制刷新后端缓存，合并结果默认 30 分钟内存缓存，刷新失败时降级返回旧缓存。
+- 数据来源：上交所基金列表接口 `commonSoaQuery.do`（`sqlId=FUND_LIST`，`fundType=00`，分页合并）+ 深交所直连 JSON 接口 `api/report/ShowReport/data`（`CATALOGID=1945`、`TABKEY=tab1`，对应 `https://www.szse.cn/market/product/list/etfList/index.html`）。深交所基本信息缓存于 Redis（键 `invest:etf:szse:basic`，TTL 1 天），Redis 异常时降级内存缓存，直连失败时降级返回旧数据。
+- 四大类分类：上交所按 `subClass` 子类别归类，深交所按基金简称与跟踪指数代码归类（排除「黄金股ETF」「现金流ETF」等股票类误判），统一输出 `category`/`categoryLabel` 与交易所标识 `exchange`（`SSE`/`SZSE`）；接口支持 `category` 参数服务端过滤（`all/stock/bond/money/commodity`）。
+- 页面支持按四大类（股票 / 债券 / 货币 / 商品）与关键字（代码、简称、指数、基金公司、交易所）本地筛选，列表懒加载。
+
+## 北交所 ETF 监测（invest-macro）
+
+- 核查结论：北交所官网产品栏目目前只有股票与债券，尚无 ETF 产品；证监会 2026-10 表示稳步推出北证50ETF。
+- 定时监测：`BseEtfMonitorService` 每日 09:00（Asia/Shanghai，可用 `invest.bse.etf.monitor-cron` 调整）检查北交所产品栏目与证券列表接口，发现 ETF 后向管理员邮箱（`invest.bse.etf.admin-email` / `INVEST_ADMIN_EMAIL`，默认同发件邮箱）发送告警邮件，并用 Redis 键 `invest:bse:etf:alerted:*` 去重（7 天），避免重复告警。
+- 运维可调用 `GET /market/bse-etf-check`（需登录）手动触发一次核查与告警。
 
 ## 投资比例页面（invest-admin-page）
 

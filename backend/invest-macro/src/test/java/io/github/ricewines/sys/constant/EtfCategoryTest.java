@@ -69,6 +69,23 @@ class EtfCategoryTest {
         assertEquals("其他", EtfCategory.label("unknown"));
     }
 
+    /// 按名称与指数代码分类（深交所等无 subClass 数据源）：四大类应准确命中
+    @Test
+    void shouldClassifyByNameForSzse() {
+        // 债券：科创债/信用债/国开债/地方债
+        assertEquals(EtfCategory.BOND, EtfCategory.classifyByName("科创债ETF万家", "921130"));
+        assertEquals(EtfCategory.BOND, EtfCategory.classifyByName("国开债ETF博时", "Y00198"));
+        // 货币：货币ETF
+        assertEquals(EtfCategory.MONEY, EtfCategory.classifyByName("货币ETF易方达", ""));
+        // 商品：黄金现货 ETF、豆粕 ETF（含指数代码兜底）
+        assertEquals(EtfCategory.COMMODITY, EtfCategory.classifyByName("黄金ETF博时", "AU9999"));
+        assertEquals(EtfCategory.COMMODITY, EtfCategory.classifyByName("豆粕ETF华夏", "DCESMFI"));
+        // 股票：黄金股 ETF、现金流 ETF 不得误判为商品/货币
+        assertEquals(EtfCategory.STOCK, EtfCategory.classifyByName("黄金股ETF工银", "931238"));
+        assertEquals(EtfCategory.STOCK, EtfCategory.classifyByName("自由现金流ETF华夏", "CNIFCF"));
+        assertEquals(EtfCategory.STOCK, EtfCategory.classifyByName("创业板电池ETF招商", "970081"));
+    }
+
     /// 合法性校验应放行五大分类代码并拒绝未知值
     @Test
     void shouldValidateCategoryCode() {

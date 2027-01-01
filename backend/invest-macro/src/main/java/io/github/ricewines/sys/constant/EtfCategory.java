@@ -75,6 +75,38 @@ public final class EtfCategory {
         return CATEGORY_LABEL.getOrDefault(category, CATEGORY_LABEL.get(OTHER));
     }
 
+    /// 按基金简称与跟踪指数代码归类到四大类之一（深交所等无 subClass 的数据源使用）
+    ///
+    /// <p>注意排除「黄金股ETF」「现金流ETF」等股票类基金，避免误判为商品/货币。</p>
+    ///
+    /// @param name      基金简称，如 科创债ETF万家 / 黄金ETF博时 / 货币ETF易方达
+    /// @param indexCode 跟踪指数代码，如 AU9999 / DCESMFI（可为空）
+    /// @return 分类代码 stock/bond/money/commodity
+    public static String classifyByName(String name, String indexCode) {
+        // 简称与指数代码统一转大写，空值按空串处理
+        String text = (name == null ? "" : name).toUpperCase();
+        String index = (indexCode == null ? "" : indexCode).toUpperCase();
+        // 债券：简称含「债」或「短融」「转债」「政金」
+        if (text.contains("债") || text.contains("短融") || text.contains("政金")) {
+            return BOND;
+        }
+        // 货币：简称含「货币ETF」「添利」「保证金」，排除「现金流」
+        if (text.contains("货币ETF") || text.contains("添利") || text.contains("保证金")) {
+            return MONEY;
+        }
+        // 商品：黄金现货（排除黄金股）、豆粕、商品期货、白银/原油，或商品指数代码
+        boolean goldCommodity = text.contains("黄金") && !text.contains("黄金股");
+        boolean commodity = goldCommodity
+                || text.contains("豆粕") || text.contains("商品期货")
+                || text.contains("白银ETF") || text.contains("原油ETF")
+                || index.startsWith("AU9999") || index.startsWith("DCESMFI");
+        if (commodity) {
+            return COMMODITY;
+        }
+        // 其余（含股票、跨境、黄金股、现金流等）统一归入股票
+        return STOCK;
+    }
+
     /// 校验是否为合法的分类代码（供接口参数校验）
     ///
     /// @param category 分类代码

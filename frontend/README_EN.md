@@ -35,11 +35,17 @@ All three pages integrate with `invest-auth`. Email, username and password are a
 
 ## Market Page (invest-admin-page)
 
-- Route: `/market`, the "行情" tab in the bottom navigation of `invest-admin-page`; lists SSE ETF funds (code, abbreviation, full name, type, tracked index, fund company, fund manager, trustee, listing date).
+- Route: `/market`, the "行情" tab in the bottom navigation of `invest-admin-page`; lists SSE + SZSE ETF funds (code, abbreviation, exchange, full name, category, tracked index, fund company, fund manager, trustee, listing date, SZSE current scale).
 - API: `GET /market/etf-list` (`invest-macro`, default prefix `/invest/macro/api`); `refresh=true` forces refreshing the backend cache, which defaults to a 30-minute in-memory cache and falls back to the old cache when a refresh fails.
-- Data source: SSE fund list API `commonSoaQuery.do` (`sqlId=FUND_LIST`, `fundType=00`, merged across pages).
-- Four-category classification: the backend classifies ETFs into bond / stock / money / commodity by the SSE `subClass` code (response fields `category` / `categoryLabel`); money-market ETFs (subclass 05) and gold/commodity ETFs (subclass 06) are included in fetching; the API supports server-side filtering via the `category` parameter (`all/stock/bond/money/commodity`).
-- The page supports local filtering by the four categories (stock / bond / money / commodity) and keyword (code, abbreviation, index, fund company, fund manager), with lazy loading.
+- Data sources: SSE fund list API `commonSoaQuery.do` (`sqlId=FUND_LIST`, `fundType=00`, merged across pages) plus the SZSE direct JSON API `api/report/ShowReport/data` (`CATALOGID=1945`, `TABKEY=tab1`, backing `https://www.szse.cn/market/product/list/etfList/index.html`). SZSE basic info is cached in Redis (`invest:etf:szse:basic`, TTL 1 day), falling back to an in-memory cache when Redis is unavailable and to stale data when the API fails.
+- Four-category classification: SSE ETFs are classified by `subClass`, SZSE ETFs by fund abbreviation and tracked index code (excluding equity names such as "黄金股ETF" / "现金流ETF"); responses carry `category` / `categoryLabel` and `exchange` (`SSE` / `SZSE`); the API supports server-side filtering via `category` (`all/stock/bond/money/commodity`).
+- The page supports local filtering by the four categories and keyword (code, abbreviation, index, fund company, exchange), with lazy loading.
+
+## BSE ETF Monitoring (invest-macro)
+
+- Verification result: the BSE official product catalog currently lists only stocks and bonds, with no ETF products; the CSRC announced in Oct 2026 to steadily launch a BSE 50 ETF.
+- Scheduled check: `BseEtfMonitorService` checks the BSE product catalog and securities list daily at 09:00 Asia/Shanghai (configurable via `invest.bse.etf.monitor-cron`). When an ETF appears, it emails the administrator (`invest.bse.etf.admin-email` / `INVEST_ADMIN_EMAIL`, defaulting to the sender mailbox) and records a Redis dedupe key `invest:bse:etf:alerted:*` for 7 days to avoid repeated alerts.
+- Operators can call `GET /market/bse-etf-check` (authenticated) to trigger a manual check and alert.
 
 ## Investment Ratio Page (invest-admin-page)
 

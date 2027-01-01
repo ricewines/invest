@@ -27,6 +27,8 @@ class MarketServiceImplTest {
 
     /// 上交所基金列表远程客户端 Mock
     private SseFundController sseFundController;
+    /// 深交所 ETF 服务 Mock
+    private SzseEtfService szseEtfService;
     /// 待测行情服务
     private MarketServiceImpl marketService;
 
@@ -34,8 +36,11 @@ class MarketServiceImplTest {
     void setUp() {
         // 创建远程客户端替身
         sseFundController = mock(SseFundController.class);
+        // 创建深交所服务替身，默认返回空列表（不干扰上交所单测）
+        szseEtfService = mock(SzseEtfService.class);
+        when(szseEtfService.fetch(anyBoolean())).thenReturn(List.of());
         // 构造待测服务（每次单测独立缓存状态）
-        marketService = new MarketServiceImpl(sseFundController);
+        marketService = new MarketServiceImpl(sseFundController, szseEtfService);
     }
 
     /// 分页结果应完整合并，且重复请求命中缓存不再访问上交所
@@ -127,6 +132,34 @@ class MarketServiceImplTest {
         List<SseFund> money = marketService.etfFundList(false, "money");
         assertEquals(1, money.size());
         assertEquals("511990", money.get(0).getFundCode());
+    }
+
+    /// 上交所与深交所数据应合并返回，并保留交易所标识与四大类分类
+    @Test
+    void shouldMergeSseAndSzseFunds() {
+        // 上交所返回一只股票 ETF
+        when(sseFundController.listFunds(anyBoolean(), anyInt(), eq(1), anyString(), anyString(), anyString()))
+                .thenReturn(response(1, 1, List.of(fundWithSubClass("510010", "治理ETF", "01"))));
+        // 深交所返回一只货币 ETF
+        SseFund szse = new SseFund();
+        szse.setFundCode("159001");
+        szse.setFundAbbr("货币ETF易方达");
+        szse.setExchange("SZSE");
+        szse.setCategory("money");
+        szse.setCategoryLabel("货币");
+        when(szseEtfService.fetch(anyBoolean())).thenReturn(List.of(szse));
+
+        // 合并全量应按代码排序并包含两市数据
+        List<SseFund> all = marketService.etfFundList(false, "all");
+        assertEquals(2, all.size());
+        assertEquals("159001", all.get(0).getFundCode());
+        assertEquals("SZSE", all.get(0).getExchange());
+        assertEquals("510010", all.get(1).getFundCode());
+        assertEquals("SSE", all.get(1).getExchange());
+        // 按货币分类过滤应只返回深交所货币 ETF
+        List<SseFund> money = marketService.etfFundList(false, "money");
+        assertEquals(1, money.size());
+        assertEquals("159001", money.get(0).getFundCode());
     }
 
     /// 非法分类参数应直接拒绝

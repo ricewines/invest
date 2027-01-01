@@ -39,4 +39,10 @@ public class SseFund {
 
     /// 四大类分类中文标签（服务端归类后填充：股票/债券/货币/商品/其他）
     private String categoryLabel;
+
+    /// 交易所标识：SSE 上交所 / SZSE 深交所（服务端合并后填充）
+    private String exchange;
+
+    /// 基金规模（深交所「当前规模/万份」，上交所为空）
+    private String fundScale;
 }

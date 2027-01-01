@@ -30,6 +30,10 @@ spring:
     serviceclient:
       sse:
         base-url: https://query.sse.com.cn
+      szse:
+        base-url: https://www.szse.cn
+      bse:
+        base-url: https://www.bse.cn
   data:
     redis:
       host: localhost
@@ -49,6 +53,11 @@ auth:
 invest:
   page-config:
     domain: ${INVEST_PAGE_DOMAIN}
+  # 北交所 ETF 监测：管理员告警邮箱、每日巡检时间（默认每天 09:00 Asia/Shanghai）
+  bse:
+    etf:
+      admin-email: ${INVEST_ADMIN_EMAIL:qazcxh@163.com}
+      monitor-cron: '0 0 9 * * *'
 ---
 # 本地开发环境：classpath 内置配置 + 外部可选覆盖（外部文件可改本机数据库路径而不重新打包）
 spring:
