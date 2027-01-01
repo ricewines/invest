@@ -17,6 +17,10 @@ echo "SPRING_PROFILES_ACTIVE=$env:SPRING_PROFILES_ACTIVE";
 ; $env:JAVA_HOME = "C:\Users\chixu\.jdks\openjdk-27.0.1.1" ; echo "已设置JAVA_HOME：$env:JAVA_HOME" ;
 # 校验Java版本
 & "$env:JAVA_HOME\bin\java.exe" -version ;
+
+;$env:PATH+=";"+$env:USERPROFILE+"\AppData\Roaming\JetBrains\IntelliJIdea2026.3\node\versions\26.15.1\" ;
+# 校验npm版本
+npm -v;
 echo "INVEST_VERSION=$env:INVEST_VERSION";
 ```
 
@@ -26,21 +30,82 @@ echo "INVEST_VERSION=$env:INVEST_VERSION";
 
 ```shell
 cd ~/IdeaProjects/ricewines/invest/backend;
-```
 
 ### 4 版本升级操作
 
 #### 4.1 统一修改全模块版本（不生成pom备份文件）
 
-```shell
 ./mvnw versions:set --define newVersion=$env:INVEST_VERSION -DgenerateBackupPoms=false ;
-```
 
-#### 4.2 本地编译安装
+# 4.2 本地编译安装
 
-```shell
 ./mvnw clean install;
 ```
+
+### 6 前端（frontend）构建与发布
+
+前端工程位于 `frontend/`（原 `invest-page/`，含 `accounting-page`、`invest-admin-page` 两个子项目），详细操作见 `frontend/HELP.md`，要点如下：
+
+```shell
+cd ~/IdeaProjects/ricewines/invest/frontend
+```
+
+### 1. 将环境变量版本号写入 package.json
+
+```powershell
+cd accounting-page;
+if ([string]::IsNullOrWhiteSpace($env:INVEST_VERSION)) { throw "INVEST_VERSION 未设置" }
+npm pkg set "version=$env:INVEST_VERSION";
+cd ..
+
+cd accounting-page ;
+# 读取 package.json
+;$pkg = Get-Content ./package.json -Raw | ConvertFrom-Json;
+
+;$pkgVersion = $pkg.version;
+;$envVersion = $env:INVEST_VERSION;
+
+Write-Host "package.json version: $pkgVersion";
+Write-Host "INVEST_VERSION env:   $envVersion";
+
+if ($pkgVersion -eq $envVersion) {
+    Write-Host "✅ 版本校验通过，二者相等";
+} else {
+    Write-Error "❌ 版本不匹配！package.json:$pkgVersion , INVEST_VERSION:$envVersion";
+};
+cd ..;
+```
+### 2. 将环境变量版本号写入 package.json
+
+```powershell
+cd invest-admin-page;
+if ([string]::IsNullOrWhiteSpace($env:INVEST_VERSION)) { throw "INVEST_VERSION 未设置" }
+npm pkg set "version=$env:INVEST_VERSION";
+cd ..
+cd invest-admin-page ;
+# 读取 package.json
+;$pkg = Get-Content ./package.json -Raw | ConvertFrom-Json;
+
+;$pkgVersion = $pkg.version;
+;$envVersion = $env:INVEST_VERSION;
+
+Write-Host "package.json version: $pkgVersion";
+Write-Host "INVEST_VERSION env:   $envVersion";
+
+if ($pkgVersion -eq $envVersion) {
+    Write-Host "✅ 版本校验通过，二者相等"
+} else {
+    Write-Error "❌ 版本不匹配！package.json:$pkgVersion , INVEST_VERSION:$envVersion"
+};
+cd ..;
+```
+
+```shell
+cd accounting-page ;npm install; npm run build ; cd ..;
+cd invest-admin-page ; npm install; npm run build ; cd ..;
+```
+
+
 
 ### 5 Git 提交、打标签、推送发布流程
 
@@ -85,21 +150,7 @@ git checkout main;
 Remove-Item -Recurse -Force target/ ;
 ```
 
-### 6 前端（frontend）构建与发布
 
-前端工程位于 `frontend/`（原 `invest-page/`，含 `accounting-page`、`invest-admin-page` 两个子项目），详细操作见 `frontend/HELP.md`，要点如下：
-
-```shell
-# 进入前端目录
-cd ~/IdeaProjects/ricewines/invest/frontend ;
-
-# 本地构建两个子项目（发布路径前缀按 GitHub Pages 子路径注入）
-cd accounting-page ; MSYS_NO_PATHCONV=1 VITE_PUBLIC_BASE=/invest/accounting-page/ npm run build ; cd .. ;
-cd invest-admin-page ; MSYS_NO_PATHCONV=1 VITE_PUBLIC_BASE=/invest/invest-admin-page/ npm run build ; cd ../.. ;
-
-# 本地模拟 Pages 站点组装（产物在仓库根 _site/）
-PAGES_REPO=invest node .github/scripts/assemble-pages.mjs ;
-```
 
 - 线上发布：推送 `v*` 标签（或 `Actions → Publish Pages / Publish npm → Run workflow` 手动触发）。
 - 线上地址：`https://ricewines.github.io/invest/`；npm 发布需 invest 仓库 Secret `NPM_TOKEN`。
